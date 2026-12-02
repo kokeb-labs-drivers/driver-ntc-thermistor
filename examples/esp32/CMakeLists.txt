@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The driver-ntc-thermistor authors
 # =============================================================================
 # NTC thermistor driver: ESP-IDF examples (ESP32-C6)
 # =============================================================================

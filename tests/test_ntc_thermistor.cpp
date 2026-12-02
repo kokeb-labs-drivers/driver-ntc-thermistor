@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-ntc-thermistor authors
 /**
  * @file test_ntc_thermistor.cpp
  * @brief Driver behaviour: configuration checks, lifecycle, boundaries,
@@ -7,6 +9,7 @@
 #include <bit>
 #include <cstdint>
 
+#include "bit_cast_compat.hpp"
 #include "mock_ntc_thermistor.hpp"
 #include "ntc_thermistor.hpp"
 #include "ntc_thermistor_presets.hpp"
@@ -180,7 +183,9 @@ static_assert(Validate(With(BetaConfig(), [](Config& c) { c.series_tol_ppm = 500
               Error::InvalidArgument);
 // topology out of enumeration
 static_assert(Validate(With(BetaConfig(), [](Config& c) {
-                c.topology = std::bit_cast<Topology>(uint8_t{2});
+                // A value outside the enumeration, which the check exists to refuse.
+                // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
+                c.topology = static_cast<Topology>(uint8_t{2});
               })) == Error::InvalidArgument);
 // margins that leave no usable code
 static_assert(Validate(With(BetaConfig(), [](Config& c) {

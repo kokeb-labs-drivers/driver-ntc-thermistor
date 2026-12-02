@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-ntc-thermistor authors
 /**
  * @file test_curves.cpp
  * @brief Steinhart-Hart mode, the tolerance of B on a table, the bound's extra

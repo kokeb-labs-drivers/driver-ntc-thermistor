@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-ntc-thermistor authors
 /**
  * @file host_ntc_thermistor_port.hpp
  * @brief The host port: the driver's ADC hooks over a simulated thermistor and

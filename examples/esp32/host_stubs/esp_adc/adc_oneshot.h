@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-ntc-thermistor authors
 #ifndef HOST_STUB_ESP_ADC_ADC_ONESHOT_H
 #define HOST_STUB_ESP_ADC_ADC_ONESHOT_H
 

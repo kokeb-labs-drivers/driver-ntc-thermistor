@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-ntc-thermistor authors
 /**
  * @file test_model.cpp
  * @brief The driver against the model, for every synthetic part: exactness at

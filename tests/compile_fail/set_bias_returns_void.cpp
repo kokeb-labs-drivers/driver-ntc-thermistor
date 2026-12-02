@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-ntc-thermistor authors
 /**
  * @file set_bias_returns_void.cpp
  * @brief Must NOT compile: an optional `SetBias` hook with the wrong signature

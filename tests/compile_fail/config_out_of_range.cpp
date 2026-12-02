@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-ntc-thermistor authors
 /**
  * @file config_out_of_range.cpp
  * @brief Must NOT compile: a constant `Config` out of range is refused at build

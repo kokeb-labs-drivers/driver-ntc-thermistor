@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-ntc-thermistor authors
 /**
  * @file enum_last_non_enum.cpp
  * @brief Must NOT compile: `detail::EnumLast` names the last enumerator of an

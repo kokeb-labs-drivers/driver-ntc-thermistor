@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-ntc-thermistor authors
 /**
  * @file test_version.cpp
  * @brief The version getters follow the generated ntc_thermistor_version.h, so

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The driver-ntc-thermistor authors
+
 """The conversion pipeline: from the mean ADC code to a temperature and its bound.
 
 Reads: Top to bottom, each arrow hands one number to the next stage. Read() takes sample_count codes and their mean

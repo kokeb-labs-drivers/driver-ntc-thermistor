@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-ntc-thermistor authors
 /**
  * @file esp32_ntc_thermistor_port.hpp
  * @brief ESP-IDF port for the NTC thermistor driver: the one-shot ADC (raw
