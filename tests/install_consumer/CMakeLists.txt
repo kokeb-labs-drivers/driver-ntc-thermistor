@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The driver-ntc-thermistor authors
 # A project outside the source tree that uses only the installed package:
 # find_package(ntc_thermistor) and ntc_thermistor::ntc_thermistor. Run by tests/check_install.cmake.
 cmake_minimum_required(VERSION 3.16)

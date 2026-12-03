@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The driver-ntc-thermistor authors
+
 """Shared helpers for the NTC thermistor figures: read function bodies from the repository.
 
 Every helper raises when the code no longer looks the way a figure expects, so a figure fails to build instead of

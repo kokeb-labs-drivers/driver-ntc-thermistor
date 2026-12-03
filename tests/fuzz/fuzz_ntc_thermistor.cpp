@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-ntc-thermistor authors
 /**
  * @file fuzz_ntc_thermistor.cpp
  * @brief Fuzz target: the driver over an ADC whose codes the fuzzer controls.

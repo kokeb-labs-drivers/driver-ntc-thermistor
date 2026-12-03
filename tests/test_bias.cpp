@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-ntc-thermistor authors
 /**
  * @file test_bias.cpp
  * @brief The optional bias switch: the order of port calls, and the divider off

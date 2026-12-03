@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-ntc-thermistor authors
 /**
  * @file hook_not_noexcept.cpp
  * @brief Must NOT compile: a ReadRaw hook that is not noexcept breaks the port

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-ntc-thermistor authors
 /**
  * @file my_port.hpp
  * @brief The ADC port shown on the Quickstart and Porting pages, compiled by

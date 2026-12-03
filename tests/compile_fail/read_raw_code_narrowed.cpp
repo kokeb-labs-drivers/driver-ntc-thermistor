@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 The driver-ntc-thermistor authors
 /**
  * @file read_raw_code_narrowed.cpp
  * @brief Must NOT compile: a `ReadRaw` that takes the code as `uint16_t&` would
