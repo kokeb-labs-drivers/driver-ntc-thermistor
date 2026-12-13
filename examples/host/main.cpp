@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-ntc-thermistor authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file main.cpp
  * @brief Host example: the driver reads three different thermistors with the

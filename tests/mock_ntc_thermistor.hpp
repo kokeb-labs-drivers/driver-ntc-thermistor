@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-ntc-thermistor authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file mock_ntc_thermistor.hpp
  * @brief The model: synthetic thermistors, the divider in front of an ADC, and

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-ntc-thermistor authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file test_generated_table.cpp
  * @brief The output of `tools/ntc_table.py` for a Steinhart-Hart part is a

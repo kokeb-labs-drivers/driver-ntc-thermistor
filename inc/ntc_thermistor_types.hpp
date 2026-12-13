@@ -2,7 +2,7 @@
  * @file ntc_thermistor_types.hpp
  * @brief Public types of the NTC thermistor driver: errors, `Result<T>`, the
  * curve and the configuration, the reading, and `Validate()`.
- * @copyright Copyright (c) 2026 The driver-ntc-thermistor authors.
+ * @copyright Copyright (c) 2026 Kokeb Labs.
  * SPDX-License-Identifier: MIT
  *
  * @details

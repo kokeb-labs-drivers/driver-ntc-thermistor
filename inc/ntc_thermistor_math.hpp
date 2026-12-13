@@ -3,7 +3,7 @@
  * @brief Integer arithmetic of the NTC thermistor driver: a binary logarithm,
  * rounded division and saturating multiplication, with no libm and no floating
  * point.
- * @copyright Copyright (c) 2026 The driver-ntc-thermistor authors.
+ * @copyright Copyright (c) 2026 Kokeb Labs.
  * SPDX-License-Identifier: MIT
  *
  * @details

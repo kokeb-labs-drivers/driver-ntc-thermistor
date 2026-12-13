@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-ntc-thermistor authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file ntc_thermistor_basic_example.cpp
  * @brief Read an NTC thermistor divider from the menuconfig values and log the

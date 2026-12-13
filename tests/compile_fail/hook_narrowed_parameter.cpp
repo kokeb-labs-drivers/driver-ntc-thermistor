@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-ntc-thermistor authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file hook_narrowed_parameter.cpp
  * @brief Must NOT compile: a ReadRaw hook whose channel is a wider type accepts
