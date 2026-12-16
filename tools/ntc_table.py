@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The driver-ntc-thermistor authors
+# Copyright (c) 2026 Kokeb Labs
 """Make a validated resistance/temperature table for the NTC thermistor driver.
 
 A part is data. This tool turns any of three descriptions into the `TablePoint` array the driver takes:

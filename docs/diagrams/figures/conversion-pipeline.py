@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The driver-ntc-thermistor authors
+# Copyright (c) 2026 Kokeb Labs
 
 """The conversion pipeline: from the mean ADC code to a temperature and its bound.
 

@@ -2,7 +2,7 @@
  * @file ntc_thermistor_detail.hpp
  * @brief Compile-time helpers of the NTC_THERMISTOR driver: typed integer
  * literals, exact hook matching and enumeration checks.
- * @copyright Copyright (c) 2026 The driver-ntc-thermistor authors.
+ * @copyright Copyright (c) 2026 Kokeb Labs.
  * SPDX-License-Identifier: MIT
  *
  * @details

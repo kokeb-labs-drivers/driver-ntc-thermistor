@@ -2,7 +2,7 @@
 /**
  * @file ntc_thermistor_adc_interface.hpp
  * @brief The ADC port of the NTC thermistor driver: the CRTP base and the `AdcPort` concept.
- * @copyright Copyright (c) 2026 The driver-ntc-thermistor authors. SPDX-License-Identifier: MIT
+ * @copyright Copyright (c) 2026 Kokeb Labs. SPDX-License-Identifier: MIT
  *
  * @details
  * A thermistor sits in a resistor divider whose node goes to an ADC channel of your MCU. The driver

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 The driver-ntc-thermistor authors
+# Copyright (c) 2026 Kokeb Labs
 
 """Shared helpers for the NTC thermistor figures: read function bodies from the repository.
 

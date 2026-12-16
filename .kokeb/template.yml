@@ -12,7 +12,7 @@ description: "C++20 driver for NTC thermistors read through a resistor divider i
 include_root: null
 org: "kokeb-labs-drivers"
 repo: "driver-ntc-thermistor"
-author: "The driver-ntc-thermistor authors"
+author: "Kokeb Labs"
 license: "MIT"
 datasheet: null
 platforms: [host, esp32]

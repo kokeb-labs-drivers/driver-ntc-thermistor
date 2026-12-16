@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-ntc-thermistor authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file test_ntc_thermistor.cpp
  * @brief Driver behaviour: configuration checks, lifecycle, boundaries,

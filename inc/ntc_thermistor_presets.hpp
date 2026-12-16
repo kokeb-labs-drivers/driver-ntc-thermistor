@@ -3,7 +3,7 @@
  * @brief Example curves as data. The driver includes this header nowhere: a
  * preset is a convenience, and a part is added by writing a `Curve`, never by
  * changing the driver.
- * @copyright Copyright (c) 2026 The driver-ntc-thermistor authors.
+ * @copyright Copyright (c) 2026 Kokeb Labs.
  * SPDX-License-Identifier: MIT
  *
  * @details

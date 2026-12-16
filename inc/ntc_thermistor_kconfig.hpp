@@ -2,7 +2,7 @@
  * @file ntc_thermistor_kconfig.hpp
  * @brief Optional ESP-IDF layer: a `Config` built from the
  * `CONFIG_NTC_THERMISTOR_*` Kconfig options.
- * @copyright Copyright (c) 2026 The driver-ntc-thermistor authors.
+ * @copyright Copyright (c) 2026 Kokeb Labs.
  * SPDX-License-Identifier: MIT
  *
  * Include it only where menuconfig should choose the defaults; without Kconfig

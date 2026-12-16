@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 The driver-ntc-thermistor authors
+// Copyright (c) 2026 Kokeb Labs
 /**
  * @file port_without_read_raw.cpp
  * @brief Must NOT compile: a port with no `ReadRaw` is not an `AdcPort`.

@@ -2,7 +2,7 @@
  * @file ntc_thermistor.ipp
  * @brief NTC thermistor driver implementation, included by
  * `ntc_thermistor.hpp`.
- * @copyright Copyright (c) 2026 The driver-ntc-thermistor authors.
+ * @copyright Copyright (c) 2026 Kokeb Labs.
  * SPDX-License-Identifier: MIT
  */
 #ifndef NTC_THERMISTOR_IPP
