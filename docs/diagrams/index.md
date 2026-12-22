@@ -228,3 +228,21 @@ Drawn from:
 
 - `public calls` in [`inc/ntc_thermistor.hpp`](../../inc/ntc_thermistor.hpp)
 - `AdcInterface` in [`inc/ntc_thermistor_adc_interface.hpp`](../../inc/ntc_thermistor_adc_interface.hpp)
+
+## One reading through the layers
+
+<!-- figure: one-call-through-the-layers -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="one-call-through-the-layers.dark.svg">
+  <img src="one-call-through-the-layers.svg"
+    alt="One call through the layers: your code calls Read(), the core powers the divider, asks your port for
+    ADC conversions, powers it down again and returns the temperature to your code.">
+</picture>
+<!-- /figure -->
+
+Hardware description: [`docs/model/one-call-through-the-layers.seq.yml`](../model/one-call-through-the-layers.seq.yml)
+
+Drawn from:
+
+- [`docs/model/one-call-through-the-layers.seq.yml`](../model/one-call-through-the-layers.seq.yml)
+- [`src/ntc_thermistor.ipp`](../../src/ntc_thermistor.ipp)

@@ -38,6 +38,19 @@ time when the inputs are `constexpr`. `NtcThermistor<Port>::Read()` is sampling 
 </picture>
 <!-- /figure -->
 
+## One call through the layers
+
+The figure follows one `Read()` call from your code through the driver and your ports and back.
+
+<!-- figure: one-call-through-the-layers -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/one-call-through-the-layers.dark.svg">
+  <img src="diagrams/one-call-through-the-layers.svg"
+    alt="One call through the layers: your code calls Read(), the core powers the divider, asks your port for
+    ADC conversions, powers it down again and returns the temperature to your code.">
+</picture>
+<!-- /figure -->
+
 ## Rules the code keeps
 
 - **Integer only.** Resistance in ohms (1/256 inside), temperature in milli-degrees, voltage in millivolts, tolerance in
