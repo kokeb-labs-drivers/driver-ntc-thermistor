@@ -140,5 +140,23 @@
       "inc/ntc_thermistor.hpp:public calls",
       "inc/ntc_thermistor_adc_interface.hpp:AdcInterface"
     ]
+  },
+  "one-call-through-the-layers": {
+    "title": "One reading through the layers",
+    "alt": "One call through the layers: your code calls Read(), the core powers the divider, asks your port for ADC conversions, powers it down again and returns the temperature to your code.",
+    "description": "Participants, left to right: Your code, NtcThermistor<Port> and Your port. The steps run from top to bottom. Your code sends Read() to NtcThermistor<Port>. NtcThermistor<Port> sends SetBias(true) to Your port. A note over NtcThermistor<Port> and Your port says: only when the port drives a bias pin. NtcThermistor<Port> sends ReadRaw(channel, code) to Your port. Your port returns true, the code to NtcThermistor<Port>. A note over NtcThermistor<Port> and Your port says: repeated for each sample. NtcThermistor<Port> sends SetBias(false) to Your port. NtcThermistor<Port> sends mean, resistance, temperature to itself. NtcThermistor<Port> returns Result<Reading>{Ok} to Your code.",
+    "profile": "detail",
+    "width": 581,
+    "source": "docs/model/one-call-through-the-layers.seq.yml",
+    "sources": [
+      "docs/model/one-call-through-the-layers.seq.yml",
+      "src/ntc_thermistor.ipp"
+    ],
+    "kind": "seq",
+    "palette": 2,
+    "print": "landscape",
+    "adaptive": true,
+    "twin": false,
+    "font": ""
   }
 }
