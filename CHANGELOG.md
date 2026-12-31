@@ -23,7 +23,7 @@ version bump (a minor bump before 1.0).
 
 - Requirements traceability (report only): `docs/requirements.yml` lists 50 requirements, each test names the ones it
   verifies, and `docs/verification.md` and the promises of the contract page are generated from both.
-  `tools/mutants/requirements.txt` holds a code break per requirement that a linked test catches.
+  `tools/mutants/traced.txt` holds a code break per requirement that a linked test catches.
 - A bench test for a real thermistor (`ntc_thermistor_bench_test` for the ESP32-C6, `docs/bench-rig.md`): guided steps
   and one PASS, FAIL or SKIP line per requirement. It is tested on the host against a model of the rig and not yet run on
   hardware.
