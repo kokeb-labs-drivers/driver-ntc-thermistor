@@ -22,7 +22,7 @@
         
       
       
-      <link rel="icon" href="../assets/kokeb/favicon.svg">
+      <link rel="icon" href="../assets/kokeb/favicon-2.svg">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
     
     
@@ -77,13 +77,14 @@
 
     
   <link rel="stylesheet" href="../assets/kokeb/kokeb.css"><link rel="stylesheet" href="../assets/kokeb/kb-learn.css">
+  <link rel="stylesheet" href="../assets/kokeb/brand-2.css">
 
     
       
     
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/inter-latin-wght-normal.woff2">
-  <link rel="stylesheet" media="print" onload="this.media='all'" href="../assets/kokeb/fonts.css">
-  <noscript><link rel="stylesheet" href="../assets/kokeb/fonts.css"></noscript>
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/plex-sans-400.woff2">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="../assets/kokeb/fonts-2.css">
+  <noscript><link rel="stylesheet" href="../assets/kokeb/fonts-2.css"></noscript>
 
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -95,8 +96,7 @@
   
   
   
-  <meta name="theme-color" content="#0e1726" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1b2140" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#0b0b0c">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Kokeb Labs">
   <meta property="og:title" content="Bench rig - NTC_THERMISTOR Driver">
@@ -153,9 +153,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href=".." title="NTC_THERMISTOR Driver" class="md-header__button md-logo" aria-label="NTC_THERMISTOR Driver" data-md-component="logo">
       
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false" class="kb-mark">
-    <g transform="translate(1.28 1.28) scale(0.12000)"><path d="M232,66 Q265.29,246.71 446,280 Q265.29,313.29 232,494 Q198.71,313.29 18,280 Q198.71,246.71 232,66 Z" fill="#F4B942"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#0E1726" stroke="#0E1726" stroke-width="24" stroke-linejoin="round"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#D9773B"/></g>
-  </svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="8 28 476 476" aria-hidden="true" focusable="false" class="kb-mark"><path d="M232,66 Q265.29,246.71 446,280 Q265.29,313.29 232,494 Q198.71,313.29 18,280 Q198.71,246.71 232,66 Z" fill="#E8B84A"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#F0CB6E"/></svg>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -383,9 +381,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href=".." title="NTC_THERMISTOR Driver" class="md-nav__button md-logo" aria-label="NTC_THERMISTOR Driver" data-md-component="logo">
       
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false" class="kb-mark">
-    <g transform="translate(1.28 1.28) scale(0.12000)"><path d="M232,66 Q265.29,246.71 446,280 Q265.29,313.29 232,494 Q198.71,313.29 18,280 Q198.71,246.71 232,66 Z" fill="#F4B942"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#0E1726" stroke="#0E1726" stroke-width="24" stroke-linejoin="round"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#D9773B"/></g>
-  </svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="8 28 476 476" aria-hidden="true" focusable="false" class="kb-mark"><path d="M232,66 Q265.29,246.71 446,280 Q265.29,313.29 232,494 Q198.71,313.29 18,280 Q198.71,246.71 232,66 Z" fill="#E8B84A"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#F0CB6E"/></svg>
 
     </a>
     NTC_THERMISTOR Driver
@@ -1445,7 +1441,7 @@ equation, scale or side of the divider, and <strong>not</strong> enough to prove
 measured numbers, so a tighter judgement is possible from it. Declare a part with larger tolerances in its <code>Curve</code>; the
 test uses 1 % only where the configuration declares none.</p>
 <h2 id="firmware">Firmware<a class="headerlink" href="#firmware" title="Permanent link">&para;</a></h2>
-<p><code>ntc_thermistor_bench_test</code> in <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/examples/esp32/README.md"><code>examples/esp32</code></a>, built with ESP-IDF v5.5. Commit first:
+<p><code>ntc_thermistor_bench_test</code> in <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/examples/esp32/README.md"><code>examples/esp32</code></a>, built with ESP-IDF v5.5. Commit first:
 the first log line carries the driver version and the commit, and a commit that ends in <code>-dirty</code> is no evidence.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>examples/esp32
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>.<span class="w"> </span><span class="nv">$IDF_PATH</span>/export.sh
@@ -1454,7 +1450,7 @@ the first log line carries the driver version and the commit, and a commit that 
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>idf.py<span class="w"> </span>build<span class="w"> </span>flash
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>idf.py<span class="w"> </span>monitor<span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>bench.log<span class="w">                                 </span><span class="c1"># keep the whole file</span>
 </span></code></pre></div>
-<p>The steps are in <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/examples/esp32/main/bench_test.hpp"><code>bench_test.hpp</code></a> and know nothing of ESP-IDF. The host test
+<p>The steps are in <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/examples/esp32/main/bench_test.hpp"><code>bench_test.hpp</code></a> and know nothing of ESP-IDF. The host test
 <code>ntc_thermistor_bench_test_check</code> runs the same steps against a model of the rig: a good thermistor passes all of them,
 and the wrong part, a wrong series resistor, an ADC outside its error, a reference that disagrees, a node that settles
 too slowly, a supply that does not switch off and a fault that is not made each fail the right ones.</p>

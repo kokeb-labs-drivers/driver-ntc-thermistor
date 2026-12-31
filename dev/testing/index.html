@@ -22,7 +22,7 @@
         
       
       
-      <link rel="icon" href="../assets/kokeb/favicon.svg">
+      <link rel="icon" href="../assets/kokeb/favicon-2.svg">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
     
     
@@ -77,13 +77,14 @@
 
     
   <link rel="stylesheet" href="../assets/kokeb/kokeb.css"><link rel="stylesheet" href="../assets/kokeb/kb-learn.css">
+  <link rel="stylesheet" href="../assets/kokeb/brand-2.css">
 
     
       
     
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/inter-latin-wght-normal.woff2">
-  <link rel="stylesheet" media="print" onload="this.media='all'" href="../assets/kokeb/fonts.css">
-  <noscript><link rel="stylesheet" href="../assets/kokeb/fonts.css"></noscript>
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/plex-sans-400.woff2">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="../assets/kokeb/fonts-2.css">
+  <noscript><link rel="stylesheet" href="../assets/kokeb/fonts-2.css"></noscript>
 
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -95,8 +96,7 @@
   
   
   
-  <meta name="theme-color" content="#0e1726" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1b2140" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#0b0b0c">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Kokeb Labs">
   <meta property="og:title" content="Testing and CI - NTC_THERMISTOR Driver">
@@ -153,9 +153,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href=".." title="NTC_THERMISTOR Driver" class="md-header__button md-logo" aria-label="NTC_THERMISTOR Driver" data-md-component="logo">
       
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false" class="kb-mark">
-    <g transform="translate(1.28 1.28) scale(0.12000)"><path d="M232,66 Q265.29,246.71 446,280 Q265.29,313.29 232,494 Q198.71,313.29 18,280 Q198.71,246.71 232,66 Z" fill="#F4B942"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#0E1726" stroke="#0E1726" stroke-width="24" stroke-linejoin="round"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#D9773B"/></g>
-  </svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="8 28 476 476" aria-hidden="true" focusable="false" class="kb-mark"><path d="M232,66 Q265.29,246.71 446,280 Q265.29,313.29 232,494 Q198.71,313.29 18,280 Q198.71,246.71 232,66 Z" fill="#E8B84A"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#F0CB6E"/></svg>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -383,9 +381,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href=".." title="NTC_THERMISTOR Driver" class="md-nav__button md-logo" aria-label="NTC_THERMISTOR Driver" data-md-component="logo">
       
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false" class="kb-mark">
-    <g transform="translate(1.28 1.28) scale(0.12000)"><path d="M232,66 Q265.29,246.71 446,280 Q265.29,313.29 232,494 Q198.71,313.29 18,280 Q198.71,246.71 232,66 Z" fill="#F4B942"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#0E1726" stroke="#0E1726" stroke-width="24" stroke-linejoin="round"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#D9773B"/></g>
-  </svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="8 28 476 476" aria-hidden="true" focusable="false" class="kb-mark"><path d="M232,66 Q265.29,246.71 446,280 Q265.29,313.29 232,494 Q198.71,313.29 18,280 Q198.71,246.71 232,66 Z" fill="#E8B84A"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#F0CB6E"/></svg>
 
     </a>
     NTC_THERMISTOR Driver
@@ -1164,63 +1160,63 @@ gates, on every pull request.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/tests/test_ntc_thermistor.cpp"><code>tests/test_ntc_thermistor.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/tests/test_ntc_thermistor.cpp"><code>tests/test_ntc_thermistor.cpp</code></a></td>
 <td><code>Validate()</code> at every boundary (as <code>static_assert</code>), presets as data, lifecycle, the rails and margins in both topologies, the window and offset, averaging, <code>Unstable</code>, the bound, the helpers</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/tests/test_model.cpp"><code>tests/test_model.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/tests/test_model.cpp"><code>tests/test_model.cpp</code></a></td>
 <td>The driver against the model: <code>Ln16()</code>, exactness at the rows, agreement with the true curve of every part over its range, interpolation bounds, round trip, symmetry, separate supply and reference, no wrap, purity</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/tests/test_curves.cpp"><code>tests/test_curves.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/tests/test_curves.cpp"><code>tests/test_curves.cpp</code></a></td>
 <td>Steinhart-Hart mode against <code>std::log</code> in both topologies and its validation, the bound's terms (B on a table, <code>curve_error_mc</code>), the faults with a reference above the supply, the table ends, the cap on the waits</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/tree/de297a932f6668951f9fda4064dbda0acc6daf99/tests/generated"><code>tests/generated/</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/tree/b709266ca0f42d3819df54b44d70e6247558c8bd/tests/generated"><code>tests/generated/</code></a></td>
 <td>The output of <code>tools/ntc_table.py</code> (built at test time) is a valid table that <code>Convert()</code> follows to 0.06 K; the tool's own checks run as a test</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/tests/test_bias.cpp"><code>tests/test_bias.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/tests/test_bias.cpp"><code>tests/test_bias.cpp</code></a></td>
 <td>The order of port calls and the divider off on every path</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/tests/test_errors.cpp"><code>tests/test_errors.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/tests/test_errors.cpp"><code>tests/test_errors.cpp</code></a></td>
 <td>Every error value the driver can return is returned by a real call; <code>ToString</code>, <code>Result</code>, version</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/tests/test_contract.cpp"><code>tests/test_contract.cpp</code></a></td>
-<td>Which error comes first, zero values on failure, the driver after a failure, the defaults, the equations to the ohm and to 5 mK, <code>noexcept</code>, no heap (<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/tests/test_heap_calls.cpp"><code>test_heap_calls.cpp</code></a> counts the allocations)</td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/tests/test_contract.cpp"><code>tests/test_contract.cpp</code></a></td>
+<td>Which error comes first, zero values on failure, the driver after a failure, the defaults, the equations to the ohm and to 5 mK, <code>noexcept</code>, no heap (<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/tests/test_heap_calls.cpp"><code>test_heap_calls.cpp</code></a> counts the allocations)</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/tests/esp32_port_check.cpp"><code>tests/esp32_port_check.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/tests/esp32_port_check.cpp"><code>tests/esp32_port_check.cpp</code></a></td>
 <td>The ESP32 example's port against stub ESP-IDF headers: calibration per channel, a cut or shorted thermistor within the ADC's error</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/tests/bench_test_check.cpp"><code>tests/bench_test_check.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/tests/bench_test_check.cpp"><code>tests/bench_test_check.cpp</code></a></td>
 <td>The bench test itself: it passes a good rig and fails a bad thermistor or rig</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/tests/test_kconfig.cpp"><code>tests/test_kconfig.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/tests/test_kconfig.cpp"><code>tests/test_kconfig.cpp</code></a></td>
 <td>The menuconfig defaults, the curve choices</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/tests/test_documented.cpp"><code>tests/test_documented.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/tests/test_documented.cpp"><code>tests/test_documented.cpp</code></a></td>
 <td>Documented figures and limits: defaults, range ends, register tables</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/tests/mock_ntc_thermistor.hpp"><code>tests/mock_ntc_thermistor.hpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/tests/mock_ntc_thermistor.hpp"><code>tests/mock_ntc_thermistor.hpp</code></a></td>
 <td>The model and the mock ports</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/tree/de297a932f6668951f9fda4064dbda0acc6daf99/tests/compile_fail"><code>tests/compile_fail/</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/tree/b709266ca0f42d3819df54b44d70e6247558c8bd/tests/compile_fail"><code>tests/compile_fail/</code></a></td>
 <td>Ports and configurations that must not compile</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/tests/check_install.cmake"><code>tests/check_install.cmake</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/tests/check_install.cmake"><code>tests/check_install.cmake</code></a></td>
 <td><code>find_package(ntc_thermistor)</code> from an installed package</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/tree/de297a932f6668951f9fda4064dbda0acc6daf99/tests/docs"><code>tests/docs/</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/tree/b709266ca0f42d3819df54b44d70e6247558c8bd/tests/docs"><code>tests/docs/</code></a></td>
 <td>Every code example on the docs pages, compiled</td>
 </tr>
 </tbody>
@@ -1303,12 +1299,12 @@ run the generator from a <a href="https://github.com/kokeb-labs/ci-tools/blob/ma
 looked at again. Results never go into the repository: the <code>Traceability</code> job reads them from the host tests of the
 same run and keeps the matrix, per compiler, in the run's <code>traceability</code> artifact. The hardware column says "not run".
 For now the job only reports: a finding is a warning.</p>
-<p><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/tools/mutants/traced.txt"><code>tools/mutants/traced.txt</code></a> shows that the tests can fail: it breaks the code
+<p><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/tools/mutants/traced.txt"><code>tools/mutants/traced.txt</code></a> shows that the tests can fail: it breaks the code
 in one or more ways per requirement, and for each break a test linked to that requirement failed (or its compile-time
 check), without the fuzzer.</p>
 <h2 id="fuzz-tests">Fuzz tests<a class="headerlink" href="#fuzz-tests" title="Permanent link">&para;</a></h2>
 <p>Everything the driver reads is a code from the port's ADC, so the code is the untrusted input.
-<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/tests/fuzz/fuzz_ntc_thermistor.cpp"><code>tests/fuzz/fuzz_ntc_thermistor.cpp</code></a> lets libFuzzer choose a configuration (a
+<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/tests/fuzz/fuzz_ntc_thermistor.cpp"><code>tests/fuzz/fuzz_ntc_thermistor.cpp</code></a> lets libFuzzer choose a configuration (a
 beta curve, the example preset, the generic preset, a table built from fuzzed pairs, or none), then up to 48 driver
 calls, and on every conversion what the ADC does: pass the code the divider model gives for the simulated resistance,
 fail, return a rail code, a value above scale, or a code that wobbles. After every call it checks the driver's promises
@@ -1333,14 +1329,14 @@ and aborts, naming the line, when one breaks:</p>
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>./build-fuzz/tests/fuzz/fuzz_ntc_thermistor<span class="w"> </span>-max_total_time<span class="o">=</span><span class="m">120</span><span class="w"> </span>tests/fuzz/corpus/fuzz_ntc_thermistor
 </span></code></pre></div>
 <p>The same file also builds without libFuzzer as <code>fuzz_replay_fuzz_ntc_thermistor</code>, and CTest replays every input in
-<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/tree/de297a932f6668951f9fda4064dbda0acc6daf99/tests/fuzz/corpus/fuzz_ntc_thermistor"><code>tests/fuzz/corpus/fuzz_ntc_thermistor/</code></a> on GCC and Clang
+<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/tree/b709266ca0f42d3819df54b44d70e6247558c8bd/tests/fuzz/corpus/fuzz_ntc_thermistor"><code>tests/fuzz/corpus/fuzz_ntc_thermistor/</code></a> on GCC and Clang
 (<code>ntc_thermistor_fuzz_ntc_thermistor_corpus</code>): the seeds, and every input that ever broke a promise (name it
 <code>regress-*</code>), so a fixed bug stays fixed. CI fuzzes for 120 s on every pull request, from the seeds plus a corpus it
 keeps between runs (job <code>Host quality / fuzz</code>).</p>
 <h2 id="quality-gates">Quality gates<a class="headerlink" href="#quality-gates" title="Permanent link">&para;</a></h2>
 <p>The <code>Host quality</code> job measures the library code, <code>inc/</code> and <code>src/</code> only (tests and examples are left out), and
 fails when a value is over the limits of this repository's assurance level, <code>high</code> (set in
-<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/.kokeb/handbook.yml"><code>.kokeb/handbook.yml</code></a>, defined by the handbook's ADR-0020):</p>
+<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/.kokeb/handbook.yml"><code>.kokeb/handbook.yml</code></a>, defined by the handbook's ADR-0020):</p>
 <table>
 <thead>
 <tr>
@@ -1406,10 +1402,10 @@ fails when a value is over the limits of this repository's assurance level, <cod
 </span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build-san<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ctest<span class="w"> </span>--test-dir<span class="w"> </span>build-san<span class="w"> </span>--output-on-failure
 </span></code></pre></div>
 <p>The fuzz gate runs locally as shown in <a href="#fuzz-tests">Fuzz tests</a>.</p>
-<p>clang-tidy 20 (<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/_config/.clang-tidy"><code>_config/.clang-tidy</code></a>: bugprone, CERT, clang-analyzer,
+<p>clang-tidy 20 (<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/_config/.clang-tidy"><code>_config/.clang-tidy</code></a>: bugprone, CERT, clang-analyzer,
 cppcoreguidelines, modernize, performance, portability and readability, each disabled check with its reason) and
 cppcheck (strict) run in the <code>C++ lint</code> and <code>Repository checks</code> jobs and fail on any finding.</p>
-<p>The <code>MISRA</code> job (<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/.github/workflows/ci-misra.yml"><code>ci-misra.yml</code></a>) runs the shared <code>ru-misra</code> workflow of
+<p>The <code>MISRA</code> job (<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/.github/workflows/ci-misra.yml"><code>ci-misra.yml</code></a>) runs the shared <code>ru-misra</code> workflow of
 ci-tools at level <code>high</code>: it traces a host build and the Cortex-M build (<code>ntc_thermistor_optimised_build</code>) of every
 translation unit, checks them against MISRA C++:2023 and the handbook's C++20 profile (the CodeQL coding-standards
 and profile packs, plus the validated clang-tidy and cppcheck checks), and reports each finding against the
@@ -1418,7 +1414,7 @@ its deviation on the line before it (<code>// codeql::misra_deviation_next_line(
 of <code>inc/ntc_thermistor.hpp</code>). Until the repository is public the job runs with <code>open_source_prerelease: true</code>, the
 declaration that the code is released under the licence in <code>LICENSE</code> and is to be published.</p>
 <h2 id="ci-workflows">CI workflows<a class="headerlink" href="#ci-workflows" title="Permanent link">&para;</a></h2>
-<p>Everything runs from <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/.github/workflows/ci.yml"><code>ci.yml</code></a>, which calls one workflow file per check and ends in
+<p>Everything runs from <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/.github/workflows/ci.yml"><code>ci.yml</code></a>, which calls one workflow file per check and ends in
 the <code>CI gate</code> job, the single required check (<code>CI gate / gate</code>).</p>
 <table>
 <thead>
