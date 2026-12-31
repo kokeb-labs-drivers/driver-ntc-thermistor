@@ -587,6 +587,8 @@
       
         
       
+        
+      
     
     
     
@@ -963,6 +965,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bench-rig/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bench rig
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -978,6 +1008,8 @@
   
     
     
+      
+        
       
         
       
@@ -1181,9 +1213,12 @@ a 1 % error in the node share, which is more than a degree at the ends of a part
 ratiometric divider.</p>
 <h2 id="an-adc-that-is-not-linear-to-its-reference">An ADC that is not linear to its reference<a class="headerlink" href="#an-adc-that-is-not-linear-to-its-reference" title="Permanent link">&para;</a></h2>
 <p>Some ADCs (for example a microcontroller ADC with attenuation) have a full scale that depends on a setting and a
-transfer curve that is not exactly straight. The driver takes a raw count and a full scale in millivolts: it does not
+transfer curve that is not exactly straight. The driver takes a code and a full scale in millivolts: it does not
 calibrate. Either calibrate in the port (return a code scaled to the full scale), or declare the effective full scale
-from a measurement of your board. The ESP32 example does the second and says so in its README.</p>
+from a measurement of your board. The <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/examples/esp32/README.md">ESP32 example</a> does the first: one code is one
+calibrated millivolt.</p>
+<p>The error that is left is not in <code>uncertainty_mc</code>, and the fault margins must cover it. For the ESP32-C6 it is ±40 mV,
+about ±1.1 °C at 25 °C with a 10 kOhm divider on 3.3 V and B 3950.</p>
 <h2 id="range">Range<a class="headerlink" href="#range" title="Permanent link">&para;</a></h2>
 <p>The node is at its middle where the thermistor equals the series resistor. The usable range of the part is where the
 node is not within the margins of a rail and where one ADC step is worth less than the accuracy you need:

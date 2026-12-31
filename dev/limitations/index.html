@@ -795,6 +795,8 @@
       
         
       
+        
+      
     
     
     
@@ -849,6 +851,8 @@
   
     
     
+      
+        
       
         
       
@@ -1033,7 +1037,8 @@
 <p>The driver is <strong>host-tested against a model of the divider and fuzzed. It has not been run on a thermistor.</strong> The bench
 steps that would settle it: read a known part at an ice bath, room temperature and a warm bath with a reference
 thermometer and compare with the bound; cut the thermistor and short it and see <code>OpenCircuit</code> and <code>ShortCircuit</code>; power
-the divider from a GPIO and check the settle time against the filter.</p>
+the divider from a GPIO and check the settle time against the filter. <a href="../bench-rig/">Bench rig</a> is a ready test for
+these; it has not been run yet.</p>
 <p>The ratio convention (<code>code / 2^bits</code> against <code>code / (2^bits - 1)</code>) is inside the quantisation and pinned by a test; it
 is not verified on hardware.</p>
 <h2 id="the-example-presets-rows-are-unverified">The example preset's rows are unverified<a class="headerlink" href="#the-example-presets-rows-are-unverified" title="Permanent link">&para;</a></h2>
@@ -1060,7 +1065,8 @@ and <a href="../worked-example/">Worked example</a>. Nothing generic depends on 
   to 8000, a series resistor to 16 MOhm, a resistance below 2^32 ohm.</li>
 <li><strong>A cut wire between the node and the ADC pin.</strong> A floating input reads whatever it last held; the driver cannot tell
   it from a temperature. A pull resistor at the pin (or a second reading with the divider off) is yours.</li>
-<li><strong>Calibrating the ADC.</strong> The driver takes a raw count and a full scale.</li>
+<li><strong>Calibrating the ADC.</strong> The driver takes a code and a full scale. The ADC's own error is neither corrected nor part of
+  <code>uncertainty_mc</code>, and the fault margins must be larger than it.</li>
 <li><strong>Thread safety.</strong> One owner task per object.</li>
 <li><strong>Beta B in finer units.</strong> <code>b_kelvin</code> is an integer; a part that quotes a decimal B rounds, under 0.01 K at the ends.</li>
 </ul>

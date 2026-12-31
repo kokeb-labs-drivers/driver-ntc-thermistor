@@ -1,0 +1,3515 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="C++20 driver for NTC thermistors read through a resistor divider into an ADC port.">
+      
+      
+      
+        <link rel="canonical" href="https://kokeb-labs-drivers.github.io/driver-ntc-thermistor/latest/verification/">
+      
+      
+        <link rel="prev" href="../testing/">
+      
+      
+        <link rel="next" href="../diagrams/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/kokeb/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>Verification - NTC_THERMISTOR Driver</title>
+      
+    
+    
+  
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+  
+  
+    
+      
+      
+    
+  
+    
+      
+      
+    
+  
+    
+      
+      
+    
+  
+    
+      
+      
+    
+  
+    
+      
+      
+    
+  
+    
+      
+      
+    
+  
+  
+  <style>:root{--md-admonition-icon--note:url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M0%208a8%208%200%201%201%2016%200A8%208%200%200%201%200%208m8-6.5a6.5%206.5%200%201%200%200%2013%206.5%206.5%200%200%200%200-13M6.5%207.75A.75.75%200%200%201%207.25%207h1a.75.75%200%200%201%20.75.75v2.75h.25a.75.75%200%200%201%200%201.5h-2a.75.75%200%200%201%200-1.5h.25v-2h-.25a.75.75%200%200%201-.75-.75M8%206a1%201%200%201%201%200-2%201%201%200%200%201%200%202%22/%3E%3C/svg%3E');--md-admonition-icon--tip:url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M8%201.5c-2.363%200-4%201.69-4%203.75%200%20.984.424%201.625.984%202.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621%201.49a.75.75%200%200%201-1.484.211c-.04-.282-.163-.547-.37-.847a9%209%200%200%200-.542-.68q-.126-.149-.268-.32C3.201%207.75%202.5%206.766%202.5%205.25%202.5%202.31%204.863%200%208%200s5.5%202.31%205.5%205.25c0%201.516-.701%202.5-1.328%203.259q-.142.172-.268.319c-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751%200%200%201-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848q.113-.133.213-.253c.561-.679.985-1.32.985-2.304%200-2.06-1.637-3.75-4-3.75M5.75%2012h4.5a.75.75%200%200%201%200%201.5h-4.5a.75.75%200%200%201%200-1.5M6%2015.25a.75.75%200%200%201%20.75-.75h2.5a.75.75%200%200%201%200%201.5h-2.5a.75.75%200%200%201-.75-.75%22/%3E%3C/svg%3E');--md-admonition-icon--warning:url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M6.457%201.047c.659-1.234%202.427-1.234%203.086%200l6.082%2011.378A1.75%201.75%200%200%201%2014.082%2015H1.918a1.75%201.75%200%200%201-1.543-2.575Zm1.763.707a.25.25%200%200%200-.44%200L1.698%2013.132a.25.25%200%200%200%20.22.368h12.164a.25.25%200%200%200%20.22-.368Zm.53%203.996v2.5a.75.75%200%200%201-1.5%200v-2.5a.75.75%200%200%201%201.5%200M9%2011a1%201%200%201%201-2%200%201%201%200%200%201%202%200%22/%3E%3C/svg%3E');--md-admonition-icon--danger:url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M9.504.43a1.516%201.516%200%200%201%202.437%201.713L10.415%205.5h2.123c1.57%200%202.346%201.909%201.22%203.004l-7.34%207.142a1.25%201.25%200%200%201-.871.354h-.302a1.25%201.25%200%200%201-1.157-1.723L5.633%2010.5H3.462c-1.57%200-2.346-1.909-1.22-3.004zm1.047%201.074L3.286%208.571A.25.25%200%200%200%203.462%209H6.75a.75.75%200%200%201%20.694%201.034l-1.713%204.188%206.982-6.793A.25.25%200%200%200%2012.538%207H9.25a.75.75%200%200%201-.683-1.06l2.008-4.418.003-.006-.004-.009-.006-.006-.008-.001q-.005%200-.009.004%22/%3E%3C/svg%3E');--md-admonition-icon--example:url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M5%205.782V2.5h-.25a.75.75%200%200%201%200-1.5h6.5a.75.75%200%200%201%200%201.5H11v3.282l3.666%205.76C15.619%2013.04%2014.543%2015%2012.767%2015H3.233c-1.776%200-2.852-1.96-1.899-3.458Zm-2.4%206.565a.75.75%200%200%200%20.633%201.153h9.534a.75.75%200%200%200%20.633-1.153L12.225%2010.5h-8.45ZM9.5%202.5h-3V6c0%20.143-.04.283-.117.403L4.73%209h6.54L9.617%206.403A.75.75%200%200%201%209.5%206Z%22/%3E%3C/svg%3E');--md-admonition-icon--quote:url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M1.75%202.5h10.5a.75.75%200%200%201%200%201.5H1.75a.75.75%200%200%201%200-1.5m4%205h8.5a.75.75%200%200%201%200%201.5h-8.5a.75.75%200%200%201%200-1.5m0%205h8.5a.75.75%200%200%201%200%201.5h-8.5a.75.75%200%200%201%200-1.5M2.5%207.75v6a.75.75%200%200%201-1.5%200v-6a.75.75%200%200%201%201.5%200%22/%3E%3C/svg%3E');}</style>
+
+
+
+    
+  <link rel="stylesheet" href="../assets/kokeb/kokeb.css"><link rel="stylesheet" href="../assets/kokeb/kb-learn.css">
+
+    
+      
+    
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/inter-latin-wght-normal.woff2">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="../assets/kokeb/fonts.css">
+  <noscript><link rel="stylesheet" href="../assets/kokeb/fonts.css"></noscript>
+
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  
+  
+  <meta name="theme-color" content="#0e1726" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b2140" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kokeb Labs">
+  <meta property="og:title" content="Verification - NTC_THERMISTOR Driver">
+  <meta property="og:description" content="C++20 driver for NTC thermistors read through a resistor divider into an ADC port.">
+  <meta property="og:url" content="https://kokeb-labs-drivers.github.io/driver-ntc-thermistor/latest/verification/">
+  <meta name="twitter:card" content="summary">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#verification" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  You are reading the documentation of an older version.
+  <a href="https://kokeb-labs-drivers.github.io/driver-ntc-thermistor/"><strong>Go to the latest version.</strong></a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("..",location),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="NTC_THERMISTOR Driver" class="md-header__button md-logo" aria-label="NTC_THERMISTOR Driver" data-md-component="logo">
+      
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false" class="kb-mark">
+    <g transform="translate(1.28 1.28) scale(0.12000)"><path d="M232,66 Q265.29,246.71 446,280 Q265.29,313.29 232,494 Q198.71,313.29 18,280 Q198.71,246.71 232,66 Z" fill="#F4B942"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#0E1726" stroke="#0E1726" stroke-width="24" stroke-linejoin="round"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#D9773B"/></g>
+  </svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          
+          <a class="kb-org" href="https://kokeb-labs.github.io/" title="All Kokeb Labs documentation">Kokeb Labs</a>
+          <span class="kb-org__sep" aria-hidden="true">/</span>
+          <span class="md-ellipsis">
+            NTC_THERMISTOR Driver
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Verification
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Follow the system theme"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Follow the system theme" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    kokeb-labs-drivers/driver-ntc-thermistor
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../quickstart/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../architecture/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Concepts
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../api-guide/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../api-reference/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="NTC_THERMISTOR Driver" class="md-nav__button md-logo" aria-label="NTC_THERMISTOR Driver" data-md-component="logo">
+      
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false" class="kb-mark">
+    <g transform="translate(1.28 1.28) scale(0.12000)"><path d="M232,66 Q265.29,246.71 446,280 Q265.29,313.29 232,494 Q198.71,313.29 18,280 Q198.71,246.71 232,66 Z" fill="#F4B942"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#0E1726" stroke="#0E1726" stroke-width="24" stroke-linejoin="round"/><path d="M386,38 Q399.69,112.31 474,126 Q399.69,139.69 386,214 Q372.31,139.69 298,126 Q372.31,112.31 386,38 Z" fill="#D9773B"/></g>
+  </svg>
+
+    </a>
+    NTC_THERMISTOR Driver
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor" title="Go to repository" class="md-source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    kokeb-labs-drivers/driver-ntc-thermistor
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../quickstart/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../architecture/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../api-guide/" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../diagrams/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../datasheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasheet map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing and CI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Verification
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Matrix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Start">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-001" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-001
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-002" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-002
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-003" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-003
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-004" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-004
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-005" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-005
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-006" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-006
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Reading">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-007" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-007
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-008" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-008
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-009" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-009
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-010" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-010
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-011" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-011
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-012" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-012
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-013" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-013
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-014" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-014
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-015" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-015
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-016" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-016
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-017" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-017
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-018" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-018
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-019" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-019
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-020" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-020
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-021" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-021
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-022" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-022
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-023" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-023
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-024" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-024
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-025" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-025
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-026
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-027" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-027
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-028" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-028
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-029" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-029
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-030" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-030
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-031" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-031
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-032" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-032
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-033" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-033
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Configuration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-034" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-034
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-035" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-035
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-036" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-036
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-037" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-037
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-038" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-038
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-039" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-039
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-040" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-040
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-041" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-041
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-042" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-042
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-043" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-043
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-044" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-044
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#port-and-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Port and build
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Port and build">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-045" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-045
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-046" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-046
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-047" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-047
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-048" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-048
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-049" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-049
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-050" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-050
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repo-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Repository setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Matrix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Start">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-001" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-001
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-002" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-002
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-003" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-003
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-004" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-004
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-005" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-005
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-006" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-006
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Reading">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-007" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-007
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-008" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-008
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-009" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-009
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-010" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-010
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-011" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-011
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-012" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-012
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-013" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-013
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-014" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-014
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-015" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-015
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-016" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-016
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-017" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-017
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-018" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-018
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-019" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-019
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-020" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-020
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-021" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-021
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-022" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-022
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-023" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-023
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-024" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-024
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-025" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-025
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-026
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-027" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-027
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-028" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-028
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-029" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-029
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-030" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-030
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-031" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-031
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-032" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-032
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-033" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-033
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Configuration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-034" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-034
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-035" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-035
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-036" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-036
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-037" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-037
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-038" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-038
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-039" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-039
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-040" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-040
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-041" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-041
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-042" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-042
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-043" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-043
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-044" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-044
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#port-and-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Port and build
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Port and build">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-045" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-045
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-046" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-046
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-047" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-047
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-048" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-048
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-049" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-049
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#req-ntc-050" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REQ-NTC-050
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/edit/main/docs/verification.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="verification">Verification<a class="headerlink" href="#verification" title="Permanent link">&para;</a></h1>
+<p><strong>Requirements traced to host tests; not verified on hardware; not certified.</strong></p>
+<p>Each requirement of this component, and the host tests that verify it. This page shows the links
+only. The results are in the <code>traceability</code> artifact of each CI run, read from that run.</p>
+<p>This page is generated from <code>docs/requirements.yml</code> and the tags in the tests; do not edit it.</p>
+<table>
+<thead>
+<tr>
+<th>Count</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Requirements</td>
+<td>50</td>
+</tr>
+<tr>
+<td>Approved by a person</td>
+<td>0 of 50</td>
+</tr>
+<tr>
+<td>Safety requirements</td>
+<td>29</td>
+</tr>
+<tr>
+<td>With at least one linked test</td>
+<td>50</td>
+</tr>
+<tr>
+<td>Verified on hardware</td>
+<td>0 of 50 (not run)</td>
+</tr>
+</tbody>
+</table>
+<p>A link is a claim that the test proves the requirement; a reviewer decides whether it does. The host
+tests run against a model written from the datasheet, so a pass says nothing about a real chip.</p>
+<h2 id="matrix">Matrix<a class="headerlink" href="#matrix" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Linked tests</th>
+<th>Hardware</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#req-ntc-001">REQ-NTC-001</a></td>
+<td>3</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-002">REQ-NTC-002</a></td>
+<td>4</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-003">REQ-NTC-003</a></td>
+<td>2</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-004">REQ-NTC-004</a></td>
+<td>2</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-005">REQ-NTC-005</a></td>
+<td>4</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-006">REQ-NTC-006</a></td>
+<td>4</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-007">REQ-NTC-007</a></td>
+<td>3</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-008">REQ-NTC-008</a></td>
+<td>5</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-009">REQ-NTC-009</a></td>
+<td>4</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-010">REQ-NTC-010</a></td>
+<td>4</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-011">REQ-NTC-011</a></td>
+<td>7</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-012">REQ-NTC-012</a></td>
+<td>4</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-013">REQ-NTC-013</a></td>
+<td>11</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-014">REQ-NTC-014</a></td>
+<td>5</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-015">REQ-NTC-015</a></td>
+<td>2</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-016">REQ-NTC-016</a></td>
+<td>7</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-017">REQ-NTC-017</a></td>
+<td>6</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-018">REQ-NTC-018</a></td>
+<td>4</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-019">REQ-NTC-019</a></td>
+<td>4</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-020">REQ-NTC-020</a></td>
+<td>4</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-021">REQ-NTC-021</a></td>
+<td>2</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-022">REQ-NTC-022</a></td>
+<td>6</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-023">REQ-NTC-023</a></td>
+<td>4</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-024">REQ-NTC-024</a></td>
+<td>1</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-025">REQ-NTC-025</a></td>
+<td>6</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-026">REQ-NTC-026</a></td>
+<td>6</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-027">REQ-NTC-027</a></td>
+<td>1</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-028">REQ-NTC-028</a></td>
+<td>2</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-029">REQ-NTC-029</a></td>
+<td>8</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-030">REQ-NTC-030</a></td>
+<td>3</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-031">REQ-NTC-031</a></td>
+<td>4</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-032">REQ-NTC-032</a></td>
+<td>4</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-033">REQ-NTC-033</a></td>
+<td>5</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-034">REQ-NTC-034</a></td>
+<td>7</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-035">REQ-NTC-035</a></td>
+<td>4</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-036">REQ-NTC-036</a></td>
+<td>3</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-037">REQ-NTC-037</a></td>
+<td>1</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-038">REQ-NTC-038</a></td>
+<td>3</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-039">REQ-NTC-039</a></td>
+<td>4</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-040">REQ-NTC-040</a></td>
+<td>3</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-041">REQ-NTC-041</a></td>
+<td>4</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-042">REQ-NTC-042</a></td>
+<td>4</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-043">REQ-NTC-043</a></td>
+<td>2</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-044">REQ-NTC-044</a></td>
+<td>2</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-045">REQ-NTC-045</a></td>
+<td>10</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-046">REQ-NTC-046</a></td>
+<td>2</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-047">REQ-NTC-047</a></td>
+<td>9</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-048">REQ-NTC-048</a></td>
+<td>2</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-049">REQ-NTC-049</a></td>
+<td>3</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><a href="#req-ntc-050">REQ-NTC-050</a></td>
+<td>1</td>
+<td>not run</td>
+</tr>
+</tbody>
+</table>
+<h2 id="start">Start<a class="headerlink" href="#start" title="Permanent link">&para;</a></h2>
+<h3 id="req-ntc-001">REQ-NTC-001<a class="headerlink" href="#req-ntc-001" title="Permanent link">&para;</a></h3>
+<p>The constructor is <code>noexcept</code>, stores the configuration, makes no port call and cannot fail.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Kokeb Labs driver standard)</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>GetConfig returns the configuration in use (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>The constructor and every member function are noexcept (<code>tests/test_contract.cpp</code>)</li>
+<li>The constructor does no I/O; every call returns NotInitialized before the start (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-002">REQ-NTC-002<a class="headerlink" href="#req-ntc-002" title="Permanent link">&para;</a></h3>
+<p><code>EnsureInitialized()</code> first checks the configuration and that the port has the hooks it needs. If not, it returns
+<code>InvalidArgument</code> with no port call.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Kokeb Labs driver standard)</li>
+<li><strong>Safety requirement.</strong> If it fails: A wrong scale, curve or skipped wait is used, and the temperature looks
+  plausible.</li>
+<li><strong>Code:</strong> <code>src/ntc_thermistor.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A configuration that needs a hook the port lacks is InvalidArgument, before any I/O
+  (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>An invalid configuration is InvalidArgument with no port call; a port failure is Bus
+  (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>Every read error comes with a zero value, and the next read works (<code>tests/test_contract.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-003">REQ-NTC-003<a class="headerlink" href="#req-ntc-003" title="Permanent link">&para;</a></h3>
+<p><code>EnsureInitialized()</code> brings the ADC up, then switches the divider off when the port has <code>SetBias()</code>, in that order.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A start that fails at either step is Bus, and the next one repeats both steps (<code>tests/test_contract.cpp</code>)</li>
+<li>Start-up switches the divider off; a read is on, settle, samples with delays, off (<code>tests/test_bias.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-004">REQ-NTC-004<a class="headerlink" href="#req-ntc-004" title="Permanent link">&para;</a></h3>
+<p>After a successful start, <code>EnsureInitialized()</code> returns <code>Ok</code> with no port call.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Kokeb Labs driver standard)</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>EnsureInitialized brings the port up once, then returns Ok with no I/O (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-005">REQ-NTC-005<a class="headerlink" href="#req-ntc-005" title="Permanent link">&para;</a></h3>
+<p>Before a successful start every read returns <code>NotInitialized</code> with no port call. No call starts the driver as a side
+effect.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Kokeb Labs driver standard)</li>
+<li><strong>Safety requirement.</strong> If it fails: A temperature is taken from an ADC that was never set up, or with an
+  unchecked configuration.</li>
+<li><strong>Code:</strong> <code>src/ntc_thermistor.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Before the start every read is NotInitialized with a zero value and no port call (<code>tests/test_contract.cpp</code>)</li>
+<li>ReadRawCode is one conversion in the bias sequence, with no averaging (<code>tests/test_bias.cpp</code>)</li>
+<li>The constructor does no I/O; every call returns NotInitialized before the start (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-006">REQ-NTC-006<a class="headerlink" href="#req-ntc-006" title="Permanent link">&para;</a></h3>
+<p>A failed ADC bring-up or switch-off leaves the driver uninitialised. The next <code>EnsureInitialized()</code> starts again
+from the beginning.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Kokeb Labs driver standard)</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A failed bias switch is Bus and leaves the divider off (<code>tests/test_bias.cpp</code>)</li>
+<li>A start that fails at either step is Bus, and the next one repeats both steps (<code>tests/test_contract.cpp</code>)</li>
+<li>An invalid configuration is InvalidArgument with no port call; a port failure is Bus
+  (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h2 id="reading">Reading<a class="headerlink" href="#reading" title="Permanent link">&para;</a></h2>
+<h3 id="req-ntc-007">REQ-NTC-007<a class="headerlink" href="#req-ntc-007" title="Permanent link">&para;</a></h3>
+<p>With <code>SetBias()</code> a read switches the divider on, waits at least <code>settle_us</code>, converts, then switches it off, in that
+order.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: A node that has not settled is used as a temperature.</li>
+<li><strong>Code:</strong> <code>src/ntc_thermistor.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>ReadResistance uses the same bias sequence (<code>tests/test_bias.cpp</code>)</li>
+<li>Start-up switches the divider off; a read is on, settle, samples with delays, off (<code>tests/test_bias.cpp</code>)</li>
+<li>settle_us 0 waits nothing between the switch and the first sample (<code>tests/test_bias.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-008">REQ-NTC-008<a class="headerlink" href="#req-ntc-008" title="Permanent link">&para;</a></h3>
+<p>The last bias call of every read is a switch-off, whatever the read returns. After a failed switch-on no conversion
+is made.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: The divider stays powered and heats the thermistor, so later temperatures are
+  too high.</li>
+<li><strong>Code:</strong> <code>src/ntc_thermistor.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A failed bias switch is Bus and leaves the divider off (<code>tests/test_bias.cpp</code>)</li>
+<li>ReadRawCode reports a failed read and an out-of-scale code, and GetLastCode keeps it (<code>tests/test_bias.cpp</code>)</li>
+<li>The divider is switched off after a failed read, a bad code, Unstable and a range error (<code>tests/test_bias.cpp</code>)</li>
+<li>When more than one error applies, the documented first one is returned (<code>tests/test_contract.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-009">REQ-NTC-009<a class="headerlink" href="#req-ntc-009" title="Permanent link">&para;</a></h3>
+<p>A read in which no conversion fails and no code is out of scale makes exactly <code>sample_count</code> conversions, all on
+<code>adc_channel</code>, with a wait of <code>sample_delay_us</code> between two of them. It stops at the first that fails or is out of
+scale. Nothing is retried.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: Another channel, or fewer samples than configured, is used as the
+  temperature.</li>
+<li><strong>Code:</strong> <code>src/ntc_thermistor.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Samples are separated by sample_delay_us, n - 1 times, and every read uses the channel
+  (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>The first failed sample is Bus and no result; a sample at or above scale is CodeOutOfScale
+  (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>documented: the spread limit is the largest accepted difference of the samples (<code>tests/test_documented.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-010">REQ-NTC-010<a class="headerlink" href="#req-ntc-010" title="Permanent link">&para;</a></h3>
+<p>The code of a reading is the mean of its samples, rounded to the nearest code, a half up.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: The temperature is wrong and looks right.</li>
+<li><strong>Code:</strong> <code>src/ntc_thermistor.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Noisy samples average out (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>Read gives what Convert gives for the mean of its samples, in every field (<code>tests/test_contract.cpp</code>)</li>
+<li>The mean rounds to nearest, ties up, at every sample count (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-011">REQ-NTC-011<a class="headerlink" href="#req-ntc-011" title="Permanent link">&para;</a></h3>
+<p>The resistance is the one the divider equation gives for the code, <code>Rs r / (1 - r)</code> with the thermistor on the low
+side and <code>Rs (1 - r) / r</code> on the high side, rounded to an ohm.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Voltage divider, V = Vs Rn / (Rs + Rn) (Conversion page)</li>
+<li><strong>Safety requirement.</strong> If it fails: The temperature is wrong and looks right.</li>
+<li><strong>Code:</strong> <code>inc/ntc_thermistor_conversion.hpp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A part with no preset works with the driver unchanged (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>Convert follows the true curve of every part over its whole range, both topologies (<code>tests/test_model.cpp</code>)</li>
+<li>No wrap at the bounds: the 64-bit resistance equals a long-double check (<code>tests/test_model.cpp</code>)</li>
+<li>Round trip: temperature to resistance to code to Convert, for 5000 random temperatures per part
+  (<code>tests/test_model.cpp</code>)</li>
+<li>Symmetry: low-side code c and high-side code 2^bits - c give the same resistance within an ohm
+  (<code>tests/test_model.cpp</code>)</li>
+<li>The resistance is the divider's, to the ohm, on both sides and with two supplies (<code>tests/test_contract.cpp</code>)</li>
+<li>With a series resistor equal to a row's resistance the result is the row, to the milli-degree
+  (<code>tests/test_model.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-012">REQ-NTC-012<a class="headerlink" href="#req-ntc-012" title="Permanent link">&para;</a></h3>
+<p>With <code>adc_vref_mv</code> and <code>divider_supply_mv</code> set, <code>r</code> is <code>code / 2^adc_bits</code> times reference over supply. With both 0
+it is <code>code / 2^adc_bits</code>.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Voltage divider, V = Vs Rn / (Rs + Rn) (Conversion page)</li>
+<li><strong>Safety requirement.</strong> If it fails: The temperature is wrong and looks right.</li>
+<li><strong>Code:</strong> <code>inc/ntc_thermistor_conversion.hpp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>No wrap at the bounds: the 64-bit resistance equals a long-double check (<code>tests/test_model.cpp</code>)</li>
+<li>Reference invariance: scaling the supply and the reference together changes nothing (<code>tests/test_model.cpp</code>)</li>
+<li>Separate supply and reference: 3.3 V on a 2.5 V reference, 5 V on a 3.3 V reference (<code>tests/test_model.cpp</code>)</li>
+<li>The resistance is the divider's, to the ohm, on both sides and with two supplies (<code>tests/test_contract.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-013">REQ-NTC-013<a class="headerlink" href="#req-ntc-013" title="Permanent link">&para;</a></h3>
+<p>In table mode a row's resistance gives the row's temperature exactly, and a resistance between two rows is
+interpolated linearly in ln R.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Conversion page, Table mode)</li>
+<li><strong>Safety requirement.</strong> If it fails: The temperature is wrong and looks right.</li>
+<li><strong>Code:</strong> <code>inc/ntc_thermistor_conversion.hpp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A code at a row's resistance returns the row's temperature, within one code (<code>tests/test_model.cpp</code>)</li>
+<li>A table generated from a beta curve interpolates within 0.0013 step^2 + 0.003 K (<code>tests/test_model.cpp</code>)</li>
+<li>Beta mode and a table generated from the same beta curve agree within the interpolation bound
+  (<code>tests/test_model.cpp</code>)</li>
+<li>Between two rows the temperature is linear in ln R (<code>tests/test_contract.cpp</code>)</li>
+<li>Convert follows the true curve of every part over its whole range, both topologies (<code>tests/test_model.cpp</code>)</li>
+<li>Interpolation error is within the pinned bound for the table parts (P4, P5, P7) (<code>tests/test_model.cpp</code>)</li>
+<li>Round trip: temperature to resistance to code to Convert, for 5000 random temperatures per part
+  (<code>tests/test_model.cpp</code>)</li>
+<li>The TDK table part (P7) follows its monotone cubic between rows (<code>tests/test_model.cpp</code>)</li>
+<li>The interpolation tolerates rows whose logarithms agree: it returns the colder row
+  (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>The table's ends: the end rows exactly, one ohm outside is out of range (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>With a series resistor equal to a row's resistance the result is the row, to the milli-degree
+  (<code>tests/test_model.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-014">REQ-NTC-014<a class="headerlink" href="#req-ntc-014" title="Permanent link">&para;</a></h3>
+<p>In beta mode the temperature follows <code>1/T = 1/T0 + ln(R / R0) / B</code> within 5 mK from -40 to +150 degrees Celsius, for
+B from 3100 to 4250.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Beta equation (Conversion page, Beta mode); limit from the integer arithmetic, checked by the test</li>
+<li><strong>Safety requirement.</strong> If it fails: The temperature is wrong and looks right.</li>
+<li><strong>Code:</strong> <code>inc/ntc_thermistor_conversion.hpp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A part with no preset works with the driver unchanged (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>Beta mode and a table generated from the same beta curve agree within the interpolation bound
+  (<code>tests/test_model.cpp</code>)</li>
+<li>Beta mode follows the equation to 5 mK over -40 to 150 degC (<code>tests/test_contract.cpp</code>)</li>
+<li>Convert follows the true curve of every part over its whole range, both topologies (<code>tests/test_model.cpp</code>)</li>
+<li>Round trip: temperature to resistance to code to Convert, for 5000 random temperatures per part
+  (<code>tests/test_model.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-015">REQ-NTC-015<a class="headerlink" href="#req-ntc-015" title="Permanent link">&para;</a></h3>
+<p>In Steinhart-Hart mode the temperature follows <code>1/T = A + B ln R + C (ln R)^3</code> within 5 mK from -40 to +150 degrees
+Celsius, for the documented coefficients.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Steinhart-Hart equation (Conversion page, Steinhart-Hart mode); limit from the integer arithmetic,
+  checked by the test</li>
+<li><strong>Safety requirement.</strong> If it fails: The temperature is wrong and looks right.</li>
+<li><strong>Code:</strong> <code>inc/ntc_thermistor_conversion.hpp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Steinhart-Hart mode at the reference point and in the window (<code>tests/test_curves.cpp</code>)</li>
+<li>Steinhart-Hart mode follows the equation to 5 mK over -40 to 150 degC, both topologies (<code>tests/test_curves.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-016">REQ-NTC-016<a class="headerlink" href="#req-ntc-016" title="Permanent link">&para;</a></h3>
+<p>Nothing is extrapolated or clamped. Colder than the table or the window is <code>BelowRange</code>, hotter is <code>AboveRange</code>. The
+ends belong to the range.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: A temperature the part was never specified for looks valid.</li>
+<li><strong>Code:</strong> <code>inc/ntc_thermistor_conversion.hpp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Every code of a 12-bit and a 16-bit converter: zones in order, temperature monotone (<code>tests/test_model.cpp</code>)</li>
+<li>Steinhart-Hart mode at the reference point and in the window (<code>tests/test_curves.cpp</code>)</li>
+<li>Table ends are hard edges: the cold row is the last good resistance (<code>tests/test_curves.cpp</code>)</li>
+<li>The offset saturates at the ends of the number range and never moves the window (<code>tests/test_contract.cpp</code>)</li>
+<li>The table's ends: the end rows exactly, one ohm outside is out of range (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>The window is inclusive at both ends, and the offset is added after it and saturates
+  (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-017">REQ-NTC-017<a class="headerlink" href="#req-ntc-017" title="Permanent link">&para;</a></h3>
+<p>A resistance that does not fit 32 bits is <code>BelowRange</code>. The temperature of zero ohms, or of a resistance for which
+the equation gives no positive <code>1/T</code>, is <code>AboveRange</code>.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: A wrapped number is used as a temperature.</li>
+<li><strong>Code:</strong> <code>inc/ntc_thermistor_conversion.hpp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A resistance beyond 32 bits is BelowRange, also where the equation has a temperature (<code>tests/test_contract.cpp</code>)</li>
+<li>Beta mode: a resistance for which the equation gives no positive 1/T is AboveRange (<code>tests/test_contract.cpp</code>)</li>
+<li>Beta mode: a resistance of zero ohms and one beyond 32 bits are range errors (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>No wrap at the bounds: the 64-bit resistance equals a long-double check (<code>tests/test_model.cpp</code>)</li>
+<li>Steinhart-Hart mode: an inverse that is not positive is AboveRange, not a number (<code>tests/test_curves.cpp</code>)</li>
+<li>The guards of the arithmetic hold for values that no valid configuration gives (<code>tests/test_contract.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-018">REQ-NTC-018<a class="headerlink" href="#req-ntc-018" title="Permanent link">&para;</a></h3>
+<p>A code within <code>open_margin_codes</code> of the open rail is <code>OpenCircuit</code>: the high rail with the thermistor on the low
+side, the low rail otherwise.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Voltage divider, V = Vs Rn / (Rs + Rn) (Conversion page); design decision (margin)</li>
+<li><strong>Safety requirement.</strong> If it fails: A broken or missing thermistor reads as very cold.</li>
+<li><strong>Code:</strong> <code>inc/ntc_thermistor_conversion.hpp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Codes at the rails: the exact fault for both topologies and several resolutions (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>Every code of a 12-bit and a 16-bit converter: zones in order, temperature monotone (<code>tests/test_model.cpp</code>)</li>
+<li>The margins belong to the faults: they move the edges, a margin of 0 leaves only the rail
+  (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-019">REQ-NTC-019<a class="headerlink" href="#req-ntc-019" title="Permanent link">&para;</a></h3>
+<p>A code within <code>short_margin_codes</code> of the short rail is <code>ShortCircuit</code>: the low rail with the thermistor on the low
+side, the high rail otherwise.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Voltage divider, V = Vs Rn / (Rs + Rn) (Conversion page); design decision (margin)</li>
+<li><strong>Safety requirement.</strong> If it fails: A shorted thermistor reads as very hot.</li>
+<li><strong>Code:</strong> <code>inc/ntc_thermistor_conversion.hpp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Codes at the rails: the exact fault for both topologies and several resolutions (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>Every code of a 12-bit and a 16-bit converter: zones in order, temperature monotone (<code>tests/test_model.cpp</code>)</li>
+<li>The margins belong to the faults: they move the edges, a margin of 0 leaves only the rail
+  (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-020">REQ-NTC-020<a class="headerlink" href="#req-ntc-020" title="Permanent link">&para;</a></h3>
+<p>With a reference above the divider's supply, the high rail is the highest code the supply can produce, not the
+converter's top code.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Voltage divider, V = Vs Rn / (Rs + Rn) (Conversion page)</li>
+<li><strong>Safety requirement.</strong> If it fails: A broken or shorted thermistor reads as a temperature.</li>
+<li><strong>Code:</strong> <code>inc/ntc_thermistor_conversion.hpp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A reference above the supply: a node the supply cannot reach is the high-rail fault
+  (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>A reference above the supply: the open rail is the supply's, not the converter's (<code>tests/test_curves.cpp</code>)</li>
+<li>documented: a reference above the supply lowers the highest reachable code (<code>tests/test_documented.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-021">REQ-NTC-021<a class="headerlink" href="#req-ntc-021" title="Permanent link">&para;</a></h3>
+<p>With more than one sample, a single sample at a rail makes the reading that fault, <code>OpenCircuit</code> when both rails
+were seen. It is never averaged.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: A loose contact is averaged into a plausible temperature.</li>
+<li><strong>Code:</strong> <code>inc/ntc_thermistor_conversion.hpp</code>, <code>src/ntc_thermistor.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>One sample at a rail is that rail's fault, never averaged into a temperature (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-022">REQ-NTC-022<a class="headerlink" href="#req-ntc-022" title="Permanent link">&para;</a></h3>
+<p>A sample at or above 2^<code>adc_bits</code> is <code>CodeOutOfScale</code>.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: The port and the configuration disagree on the ADC's width, and every
+  temperature is wrong.</li>
+<li><strong>Code:</strong> <code>inc/ntc_thermistor_conversion.hpp</code>, <code>src/ntc_thermistor.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Codes at the rails: the exact fault for both topologies and several resolutions (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>Every read error comes with a zero value, and the next read works (<code>tests/test_contract.cpp</code>)</li>
+<li>ReadRawCode reports a failed read and an out-of-scale code, and GetLastCode keeps it (<code>tests/test_bias.cpp</code>)</li>
+<li>The divider is switched off after a failed read, a bad code, Unstable and a range error (<code>tests/test_bias.cpp</code>)</li>
+<li>When more than one error applies, the documented first one is returned (<code>tests/test_contract.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-023">REQ-NTC-023<a class="headerlink" href="#req-ntc-023" title="Permanent link">&para;</a></h3>
+<p>Samples that differ by more than <code>max_spread_codes</code> are <code>Unstable</code>. With 0 the spread is not checked.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: A disturbed or floating node is averaged into a temperature.</li>
+<li><strong>Code:</strong> <code>src/ntc_thermistor.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Every read error comes with a zero value, and the next read works (<code>tests/test_contract.cpp</code>)</li>
+<li>Unstable exactly above the spread; 0 turns the check off (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>documented: the spread limit is the largest accepted difference of the samples (<code>tests/test_documented.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-024">REQ-NTC-024<a class="headerlink" href="#req-ntc-024" title="Permanent link">&para;</a></h3>
+<p>When more than one error applies, the first of these is returned: a failed switch-on; a failed conversion or a code
+out of scale, at that conversion; <code>Unstable</code>; a rail among several samples; a failed switch-off; the fault or the
+range of the mean.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>When more than one error applies, the documented first one is returned (<code>tests/test_contract.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-025">REQ-NTC-025<a class="headerlink" href="#req-ntc-025" title="Permanent link">&para;</a></h3>
+<p>A failed ADC bring-up, conversion or bias write is returned as <code>Bus</code>, unless an earlier error of the same read is
+returned.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Kokeb Labs driver standard)</li>
+<li><strong>Safety requirement.</strong> If it fails: A failed conversion is used as a temperature.</li>
+<li><strong>Code:</strong> <code>src/ntc_thermistor.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A failed bias switch is Bus and leaves the divider off (<code>tests/test_bias.cpp</code>)</li>
+<li>A start that fails at either step is Bus, and the next one repeats both steps (<code>tests/test_contract.cpp</code>)</li>
+<li>An invalid configuration is InvalidArgument with no port call; a port failure is Bus
+  (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>The first failed sample is Bus and no result; a sample at or above scale is CodeOutOfScale
+  (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>When more than one error applies, the documented first one is returned (<code>tests/test_contract.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-026">REQ-NTC-026<a class="headerlink" href="#req-ntc-026" title="Permanent link">&para;</a></h3>
+<p>A failed call returns the value zero, never a partial or an earlier reading.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Kokeb Labs driver standard)</li>
+<li><strong>Safety requirement.</strong> If it fails: A caller that ignores the error uses a partial or old value as a temperature.</li>
+<li><strong>Code:</strong> <code>inc/ntc_thermistor_types.hpp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Before the start every read is NotInitialized with a zero value and no port call (<code>tests/test_contract.cpp</code>)</li>
+<li>Every read error comes with a zero value, and the next read works (<code>tests/test_contract.cpp</code>)</li>
+<li>One sample at a rail is that rail's fault, never averaged into a temperature (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>Result carries a value or an error, and a failed result carries a zero value (<code>tests/test_errors.cpp</code>)</li>
+<li>The first failed sample is Bus and no result; a sample at or above scale is CodeOutOfScale
+  (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-027">REQ-NTC-027<a class="headerlink" href="#req-ntc-027" title="Permanent link">&para;</a></h3>
+<p>A failed read does not uninitialise the driver. The next read can succeed.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Every read error comes with a zero value, and the next read works (<code>tests/test_contract.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-028">REQ-NTC-028<a class="headerlink" href="#req-ntc-028" title="Permanent link">&para;</a></h3>
+<p><code>offset_mc</code> is added to the temperature after the range check. The sum saturates.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: The correction is lost or applied twice, or it moves the range check.</li>
+<li><strong>Code:</strong> <code>inc/ntc_thermistor_conversion.hpp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>The offset saturates at the ends of the number range and never moves the window (<code>tests/test_contract.cpp</code>)</li>
+<li>The window is inclusive at both ends, and the offset is added after it and saturates
+  (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-029">REQ-NTC-029<a class="headerlink" href="#req-ntc-029" title="Permanent link">&para;</a></h3>
+<p><code>uncertainty_mc</code> is the linear sum of the declared tolerances of R, the series resistor and B, <code>curve_error_mc</code> and
+one ADC code, at least 1. It saturates. A tolerance of 0 adds nothing.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Conversion page, Window, offset, bound)</li>
+<li><strong>Safety requirement.</strong> If it fails: The caller trusts a temperature more than its declared tolerances allow.</li>
+<li><strong>Code:</strong> <code>inc/ntc_thermistor_conversion.hpp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A table's bound includes the tolerance of B: T |1/T - 1/T0| tol, at both ends (<code>tests/test_curves.cpp</code>)</li>
+<li>Declared tolerances raise the bound and it contains a perturbed part (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>Read gives what Convert gives for the mean of its samples, in every field (<code>tests/test_contract.cpp</code>)</li>
+<li>Steinhart-Hart mode: the bound has the resistance tolerance, the curve error and one code
+  (<code>tests/test_curves.cpp</code>)</li>
+<li>The bound is not slack: it stays within 2x of the real worst case at the table's middle
+  (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>The bound is the sum of its terms, and saturates when they do not fit (<code>tests/test_contract.cpp</code>)</li>
+<li>The uncertainty saturates and never wraps at the extremes (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>With no tolerance declared the uncertainty is one converter code (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-030">REQ-NTC-030<a class="headerlink" href="#req-ntc-030" title="Permanent link">&para;</a></h3>
+<p><code>Read()</code> returns the temperature, the resistance, the mean code and the bound of the same samples.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A part with no preset works with the driver unchanged (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>Read gives what Convert gives for the mean of its samples, in every field (<code>tests/test_contract.cpp</code>)</li>
+<li>Read returns the temperature, the resistance, the mean code and an uncertainty (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-031">REQ-NTC-031<a class="headerlink" href="#req-ntc-031" title="Permanent link">&para;</a></h3>
+<p><code>ReadResistance()</code> samples and checks the node as <code>Read()</code> does, but applies no curve and no window.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Every read error comes with a zero value, and the next read works (<code>tests/test_contract.cpp</code>)</li>
+<li>One sample at a rail is that rail's fault, never averaged into a temperature (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>ReadResistance has no curve and no window: out-of-curve resistances read fine (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>ReadResistance uses the same bias sequence (<code>tests/test_bias.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-032">REQ-NTC-032<a class="headerlink" href="#req-ntc-032" title="Permanent link">&para;</a></h3>
+<p><code>ReadRawCode()</code> makes one conversion in the same bias sequence and returns its code, also one at a rail. Its only
+errors are <code>NotInitialized</code>, <code>Bus</code> and <code>CodeOutOfScale</code>.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Kokeb Labs driver standard)</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>ReadRawCode is one conversion in the bias sequence, with no averaging (<code>tests/test_bias.cpp</code>)</li>
+<li>ReadRawCode reports a failed read and an out-of-scale code, and GetLastCode keeps it (<code>tests/test_bias.cpp</code>)</li>
+<li>ReadRawCode returns a code at a rail, even with averaging and a spread limit set (<code>tests/test_contract.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-033">REQ-NTC-033<a class="headerlink" href="#req-ntc-033" title="Permanent link">&para;</a></h3>
+<p><code>GetLastCode()</code> returns the last code the port gave in any read, also one out of scale, and 0 before the first. A
+failed conversion leaves it as it was. It makes no port call.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Before the start every read is NotInitialized with a zero value and no port call (<code>tests/test_contract.cpp</code>)</li>
+<li>GetLastCode is the last sample of the last read (<code>tests/test_bias.cpp</code>)</li>
+<li>ReadRawCode is one conversion in the bias sequence, with no averaging (<code>tests/test_bias.cpp</code>)</li>
+<li>ReadRawCode reports a failed read and an out-of-scale code, and GetLastCode keeps it (<code>tests/test_bias.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
+<h3 id="req-ntc-034">REQ-NTC-034<a class="headerlink" href="#req-ntc-034" title="Permanent link">&para;</a></h3>
+<p><code>Validate()</code> accepts every field at its documented limits and returns <code>InvalidArgument</code> beyond them.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Configuration page)</li>
+<li><strong>Safety requirement.</strong> If it fails: A configuration outside the arithmetic's limits gives a wrong temperature.</li>
+<li><strong>Code:</strong> <code>inc/ntc_thermistor_types.hpp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A table of 1 or 257 rows, a rising resistance or a repeated temperature is refused (<code>tests/test_contract.cpp</code>)</li>
+<li>A wait is capped: a 1 s wait is valid and a longer one is not (<code>tests/test_curves.cpp</code>)</li>
+<li>Steinhart-Hart mode: the coefficients, the window and the other fields are checked (<code>tests/test_curves.cpp</code>)</li>
+<li>Validate at run time: every field at its limit, and one step beyond it (<code>tests/test_contract.cpp</code>)</li>
+<li>Validate is the same at run time as in the static_asserts above (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>documented: a separate reference and supply are 1 to 20000 mV each (<code>tests/test_documented.cpp</code>)</li>
+<li>documented: divider and tolerance ranges include their ends (<code>tests/test_documented.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-035">REQ-NTC-035<a class="headerlink" href="#req-ntc-035" title="Permanent link">&para;</a></h3>
+<p>A configuration describes one curve: a table, Steinhart-Hart coefficients, or R0 and B. No curve, coefficients
+together with another curve, or an equation without a window is <code>InvalidArgument</code>. With a table, R0 and B do not
+change the result.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Configuration page)</li>
+<li><strong>Safety requirement.</strong> If it fails: The wrong curve is used, or an equation is trusted where the part is not
+  specified.</li>
+<li><strong>Code:</strong> <code>inc/ntc_thermistor_types.hpp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Steinhart-Hart mode: the coefficients, the window and the other fields are checked (<code>tests/test_curves.cpp</code>)</li>
+<li>Validate at run time: every field at its limit, and one step beyond it (<code>tests/test_contract.cpp</code>)</li>
+<li>Validate is the same at run time as in the static_asserts above (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>With a table, R0 and B are a description only: they change nothing (<code>tests/test_contract.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-036">REQ-NTC-036<a class="headerlink" href="#req-ntc-036" title="Permanent link">&para;</a></h3>
+<p>A table has 2 to 256 rows, its resistance strictly falling and its temperature strictly rising. Any other table is
+<code>InvalidArgument</code>.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Configuration page)</li>
+<li><strong>Safety requirement.</strong> If it fails: The search finds the wrong rows, and the temperature is wrong.</li>
+<li><strong>Code:</strong> <code>inc/ntc_thermistor_types.hpp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A table of 1 or 257 rows, a rising resistance or a repeated temperature is refused (<code>tests/test_contract.cpp</code>)</li>
+<li>Validate at run time: each rule of a table (<code>tests/test_contract.cpp</code>)</li>
+<li>Validate is the same at run time as in the static_asserts above (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-037">REQ-NTC-037<a class="headerlink" href="#req-ntc-037" title="Permanent link">&para;</a></h3>
+<p>A constant configuration can be checked at compile time, and an invalid one then does not compile.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>compile_fail_config_out_of_range (<code>tests/compile_fail/config_out_of_range.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-038">REQ-NTC-038<a class="headerlink" href="#req-ntc-038" title="Permanent link">&para;</a></h3>
+<p><code>SetConfig()</code> makes no port call. A valid configuration is used by the next read. An invalid one returns
+<code>InvalidArgument</code> and the old one stays.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: A refused configuration is used, or an accepted one is not.</li>
+<li><strong>Code:</strong> <code>src/ntc_thermistor.ipp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>SetConfig makes no port call, and the next read uses all of the new configuration (<code>tests/test_contract.cpp</code>)</li>
+<li>SetConfig validates first and keeps the old configuration on failure (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-039">REQ-NTC-039<a class="headerlink" href="#req-ntc-039" title="Permanent link">&para;</a></h3>
+<p><code>KconfigDefaults()</code> returns the values set in menuconfig, and <code>Config{}</code> without Kconfig.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Kconfig values reach the Config (<code>tests/test_kconfig.cpp</code>)</li>
+<li>The menuconfig curve choice selects a preset (<code>tests/test_kconfig.cpp</code>)</li>
+<li>The menuconfig default curve is the generic preset; it needs the window of the menu (<code>tests/test_kconfig.cpp</code>)</li>
+<li>Without Kconfig, KconfigDefaults() equals Config{}: no part, so it is refused (<code>tests/test_kconfig.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-040">REQ-NTC-040<a class="headerlink" href="#req-ntc-040" title="Permanent link">&para;</a></h3>
+<p><code>Config{}</code> holds the defaults of the Configuration page and names no part, so it is refused.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Configuration page)</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Config{} holds the defaults of the Configuration page (<code>tests/test_contract.cpp</code>)</li>
+<li>Validate is the same at run time as in the static_asserts above (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>Without Kconfig, KconfigDefaults() equals Config{}: no part, so it is refused (<code>tests/test_kconfig.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-041">REQ-NTC-041<a class="headerlink" href="#req-ntc-041" title="Permanent link">&para;</a></h3>
+<p>The TDK preset holds R25, B25/85, their tolerances and the temperature range of the vendor's datasheet, and its rows
+give that B within the datasheet's 1 %. The generic preset is 10 kOhm, B 3950.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> TDK NTCG163JF103FT1S datasheet Rev.3, p. 1 (it prints no table: the rows themselves are unverified)</li>
+<li><strong>Safety requirement.</strong> If it fails: Every temperature of that part is wrong and looks right.</li>
+<li><strong>Code:</strong> <code>inc/ntc_thermistor_presets.hpp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Both presets validate in a Config, and read 25 degC at their R25 (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>The TDK preset carries the figures of the datasheet's Electrical Characteristics (Rev.3, p. 1) and its rows agree
+  with the sheet's B values (<code>tests/test_model.cpp</code>)</li>
+<li>The preset rows equal the model's own copy of the TDK table, row for row (<code>tests/test_model.cpp</code>)</li>
+<li>The rows of the TDK preset imply the B values the vendor lists, within 3 K (<code>tests/test_model.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-042">REQ-NTC-042<a class="headerlink" href="#req-ntc-042" title="Permanent link">&para;</a></h3>
+<p><code>Convert()</code> and <code>ConvertResistance()</code> check the configuration, then give for a code what <code>Read()</code> and
+<code>ReadResistance()</code> give for that mean. They keep no state.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Convert validates the configuration first (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>Pure: equal inputs give equal outputs, and two drivers do not interact (<code>tests/test_model.cpp</code>)</li>
+<li>Read gives what Convert gives for the mean of its samples, in every field (<code>tests/test_contract.cpp</code>)</li>
+<li>The guards of the arithmetic hold for values that no valid configuration gives (<code>tests/test_contract.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-043">REQ-NTC-043<a class="headerlink" href="#req-ntc-043" title="Permanent link">&para;</a></h3>
+<p><code>ToMilliKelvin()</code> adds 273.15 K, <code>ToMilliFahrenheit()</code> converts and rounds, and both saturate.
+<code>SelfHeatingMicrowatts()</code> returns <code>Vs^2 Rn / (Rs + Rn)^2</code>, or 0 when the supply is not declared.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Unit definitions; dissipated power, P = Vs^2 Rn / (Rs + Rn)^2 (Hardware page)</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>The guards of the arithmetic hold for values that no valid configuration gives (<code>tests/test_contract.cpp</code>)</li>
+<li>Unit conversions and the self-heating power (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-044">REQ-NTC-044<a class="headerlink" href="#req-ntc-044" title="Permanent link">&para;</a></h3>
+<p>A table made by <code>tools/ntc_table.py</code> from Steinhart-Hart coefficients passes <code>Validate()</code>, and <code>Convert()</code> on it
+follows the equation within 0.06 K, for the documented 5 degree table.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Conversion page, Making a table)</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Convert on the generated table follows the Steinhart-Hart equation (<code>tests/generated/test_generated_table.cpp</code>)</li>
+<li>The generated table is valid and covers -40 to 150 degC (<code>tests/generated/test_generated_table.cpp</code>)</li>
+</ul>
+<h2 id="port-and-build">Port and build<a class="headerlink" href="#port-and-build" title="Permanent link">&para;</a></h2>
+<h3 id="req-ntc-045">REQ-NTC-045<a class="headerlink" href="#req-ntc-045" title="Permanent link">&para;</a></h3>
+<p>A port that lacks a required hook, or has a hook with another signature or without <code>noexcept</code>, does not compile.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Kokeb Labs driver standard)</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>compile_fail_delay_us_narrowed (<code>tests/compile_fail/delay_us_narrowed.cpp</code>)</li>
+<li>compile_fail_delay_us_wrong_parameters (<code>tests/compile_fail/delay_us_wrong_parameters.cpp</code>)</li>
+<li>compile_fail_hook_narrowed_parameter (<code>tests/compile_fail/hook_narrowed_parameter.cpp</code>)</li>
+<li>compile_fail_hook_not_noexcept (<code>tests/compile_fail/hook_not_noexcept.cpp</code>)</li>
+<li>compile_fail_not_a_port (<code>tests/compile_fail/not_a_port.cpp</code>)</li>
+<li>compile_fail_port_without_read_raw (<code>tests/compile_fail/port_without_read_raw.cpp</code>)</li>
+<li>compile_fail_read_raw_code_narrowed (<code>tests/compile_fail/read_raw_code_narrowed.cpp</code>)</li>
+<li>compile_fail_read_raw_returns_void (<code>tests/compile_fail/read_raw_returns_void.cpp</code>)</li>
+<li>compile_fail_set_bias_returns_void (<code>tests/compile_fail/set_bias_returns_void.cpp</code>)</li>
+<li>compile_fail_set_bias_wrong_parameters (<code>tests/compile_fail/set_bias_wrong_parameters.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-046">REQ-NTC-046<a class="headerlink" href="#req-ntc-046" title="Permanent link">&para;</a></h3>
+<p>The driver uses no heap, exceptions or RTTI, and its constructor and member functions are <code>noexcept</code>.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Kokeb Labs driver standard)</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>A whole life of the driver, errors included, makes no heap allocation (<code>tests/test_contract.cpp</code>)</li>
+<li>The constructor and every member function are noexcept (<code>tests/test_contract.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-047">REQ-NTC-047<a class="headerlink" href="#req-ntc-047" title="Permanent link">&para;</a></h3>
+<p>No accepted configuration and no code makes the integer arithmetic overflow. A sum or product that does not fit
+saturates.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision</li>
+<li><strong>Safety requirement.</strong> If it fails: A wrapped number is used as a temperature or as its bound.</li>
+<li><strong>Code:</strong> <code>inc/ntc_thermistor_math.hpp</code></li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>No wrap at the bounds: the 64-bit resistance equals a long-double check (<code>tests/test_model.cpp</code>)</li>
+<li>The bound is the sum of its terms, and saturates when they do not fit (<code>tests/test_contract.cpp</code>)</li>
+<li>The guards of the arithmetic hold for values that no valid configuration gives (<code>tests/test_contract.cpp</code>)</li>
+<li>The integer helpers: a zero divisor saturates, and a wide value clamps to 32 bits
+  (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>The offset saturates at the ends of the number range and never moves the window (<code>tests/test_contract.cpp</code>)</li>
+<li>The uncertainty saturates and never wraps at the extremes (<code>tests/test_ntc_thermistor.cpp</code>)</li>
+<li>documented: products, sums and differences saturate instead of wrapping (<code>tests/test_documented.cpp</code>)</li>
+<li>documented: signed and unsigned division round to the nearest (<code>tests/test_documented.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-048">REQ-NTC-048<a class="headerlink" href="#req-ntc-048" title="Permanent link">&para;</a></h3>
+<p>Each chip-specific error is returned by some call, and <code>Timeout</code>, <code>DeviceIdMismatch</code>, <code>Crc</code>, <code>Busy</code>, <code>DeviceFault</code>
+and <code>Unsupported</code> never are.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Kokeb Labs driver standard)</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>Every driver-specific Error value is returned by some call, and six base values never (<code>tests/test_errors.cpp</code>)</li>
+<li>fuzz_ntc_thermistor_corpus (<code>tests/fuzz/fuzz_ntc_thermistor.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-049">REQ-NTC-049<a class="headerlink" href="#req-ntc-049" title="Permanent link">&para;</a></h3>
+<p>The version getters return the version of the build system.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Kokeb Labs driver standard)</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>The version getters agree with the version header (<code>tests/test_errors.cpp</code>)</li>
+<li>ntc_thermistor_version (<code>tests/test_version.cpp</code>)</li>
+<li>ntc_thermistor_version_probe (<code>tests/test_version.cpp</code>)</li>
+</ul>
+<h3 id="req-ntc-050">REQ-NTC-050<a class="headerlink" href="#req-ntc-050" title="Permanent link">&para;</a></h3>
+<p><code>ToString()</code> returns each error's own name, and "Unknown" for a value that is no error.</p>
+<ul>
+<li><strong>Status:</strong> proposed, version 1</li>
+<li><strong>Source:</strong> Design decision (Kokeb Labs driver standard)</li>
+</ul>
+<p>Tests:</p>
+<ul>
+<li>ToString names every enumerator and says Unknown for anything else (<code>tests/test_errors.cpp</code>)</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../testing/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Testing and CI">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Testing and CI
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../diagrams/" class="md-footer__link md-footer__link--next" aria-label="Next: Figures">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Figures
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      
+<div class="md-copyright kb-footer">
+  <nav class="kb-footer__links" aria-label="Kokeb Labs">
+    <a href="https://kokeb-labs.github.io/">Kokeb Labs docs</a>
+    <a href="https://github.com/kokeb-labs-drivers">GitHub organisation</a>
+    
+      <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor">Source</a>
+      <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/issues">Report an issue</a>
+      <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/main/LICENSE">License</a>
+    
+  </nav>
+  
+    <div class="md-copyright__highlight">Copyright (c) 2026 Kokeb Labs</div>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/kokeb-labs-drivers" target="_blank" rel="noopener" title="Kokeb Labs on GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.prune", "navigation.top", "navigation.footer", "navigation.tracking", "navigation.instant", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.action.edit", "content.tabs.link", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+  
+      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+    <script defer src="../assets/kokeb/kb-learn.js"></script><script>
+    (function () {
+      function fix() {
+        var buttons = document.querySelectorAll(".md-version__current");
+        for (var i = 0; i < buttons.length; i++) {
+          var b = buttons[i], text = (b.textContent || "").replace(/\s+/g, " ").trim();
+          var label = b.getAttribute("aria-label") || "";
+          if (text && label.toLowerCase().indexOf(text.toLowerCase()) === -1) {
+            b.setAttribute("aria-label", text + ", " + label);
+          }
+        }
+      }
+      fix();
+      if (window.MutationObserver) {
+        new MutationObserver(fix).observe(document.body, {childList: true, subtree: true});
+      }
+    })();
+  </script><script>
+    (function () {
+      function name(wrap) {
+        var el = wrap, text = "";
+        while (el && !text) {
+          var prev = el.previousElementSibling;
+          while (prev && !/^H[1-6]$/.test(prev.tagName)) { prev = prev.previousElementSibling; }
+          if (prev) { text = (prev.textContent || "").replace(/[\u00b6#]/g, "").replace(/\s+/g, " ").trim(); }
+          el = prev ? null : el.parentElement;
+          if (el && el.classList && el.classList.contains("md-content__inner")) { el = null; }
+        }
+        return (text ? text + ": table" : "Table") + ", scrolls sideways";
+      }
+      function scrollable() {
+        var wraps = document.querySelectorAll(".md-typeset__scrollwrap");
+        for (var i = 0; i < wraps.length; i++) {
+          var w = wraps[i];
+          if (w.scrollWidth > w.clientWidth + 1) {
+            w.setAttribute("tabindex", "0");
+            w.setAttribute("role", "region");
+            if (!w.getAttribute("aria-label")) { w.setAttribute("aria-label", name(w)); }
+          } else if (w.getAttribute("role") === "region") {
+            w.removeAttribute("tabindex");
+            w.removeAttribute("role");
+            w.removeAttribute("aria-label");
+          }
+        }
+      }
+      var timer = 0;
+      function later() { clearTimeout(timer); timer = setTimeout(scrollable, 50); }
+      scrollable();
+      window.addEventListener("resize", later);
+      window.addEventListener("load", later);
+      if (window.MutationObserver) {
+        new MutationObserver(later).observe(document.body, {childList: true, subtree: true});
+      }
+    })();
+  </script>
+
+  </body>
+</html>

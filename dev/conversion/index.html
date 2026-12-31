@@ -929,6 +929,8 @@
       
         
       
+        
+      
     
     
     
@@ -983,6 +985,8 @@
   
     
     
+      
+        
       
         
       
@@ -1235,16 +1239,16 @@ part, how accurate each is, and how to make a table from any description or from
 <details class="kb-figure-desc">
 <summary>Figure description and sources</summary>
 <p>Top to bottom, each arrow hands one number to the next stage. Read() takes sample_count codes and their mean (the spread check can stop it as Unstable). The mean code is classified: at or above 2^bits is CodeOutOfScale, a code in the margin at the open rail is OpenCircuit, one in the margin at the short rail is ShortCircuit; which rail is which depends on the divider side. The node ratio gives the thermistor's resistance from the series resistor, in 1/256 ohm. The resistance goes through the curve: a table (a bounded binary search, then linear interpolation in ln R) or Steinhart-Hart (a cubic in ln R) or the beta equation (1/T in Q32), any of them with no floating point and no library. The temperature must lie inside the window; the offset is added last. The uncertainty bound is computed from the same code. The stages are the functions of inc/ntc_thermistor_conversion.hpp.</p>
-<p>Drawn from: <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/inc/ntc_thermistor_conversion.hpp"><code>inc/ntc_thermistor_conversion.hpp</code></a> <code>ConvertCode()</code>; <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/inc/ntc_thermistor_conversion.hpp"><code>inc/ntc_thermistor_conversion.hpp</code></a> <code>FineOfCode()</code>; <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/inc/ntc_thermistor_conversion.hpp"><code>inc/ntc_thermistor_conversion.hpp</code></a> <code>CurveTemperature()</code>; figure module <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/docs/diagrams/figures/conversion-pipeline.py"><code>docs/diagrams/figures/conversion-pipeline.py</code></a>.</p>
+<p>Drawn from: <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/inc/ntc_thermistor_conversion.hpp"><code>inc/ntc_thermistor_conversion.hpp</code></a> <code>ConvertCode()</code>; <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/inc/ntc_thermistor_conversion.hpp"><code>inc/ntc_thermistor_conversion.hpp</code></a> <code>FineOfCode()</code>; <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/inc/ntc_thermistor_conversion.hpp"><code>inc/ntc_thermistor_conversion.hpp</code></a> <code>CurveTemperature()</code>; figure module <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/docs/diagrams/figures/conversion-pipeline.py"><code>docs/diagrams/figures/conversion-pipeline.py</code></a>.</p>
 </details>
 <p>All quantities are integers: resistance in ohms, temperature in milli-degrees Celsius, voltage in millivolts,
 tolerance in parts per million. There is no floating point and no library call (<code>libm</code> is not linked); the
 logarithm is an integer function, <code>Ln16()</code>, accurate to within one unit of 2^-16 neper over 1 to 2^64 - 1 (measured
 0.77 unit), with its own test.</p>
 <h2 id="1-the-code">1. The code<a class="headerlink" href="#1-the-code" title="Permanent link">&para;</a></h2>
-<p><code>Read()</code> takes <code>sample_count</code> conversions, each checked: a code at or above 2^<code>adc_bits</code> is <code>CodeOutOfScale</code>. The mean
-is <code>(sum + count / 2) / count</code>. If <code>max_spread_codes</code> is set and the largest sample minus the smallest is more, the
-reading is <code>Unstable</code>. The code is a number of ADC steps; the driver treats a node ratio as <code>code / 2^bits</code> (one step
+<p><code>Read()</code> takes <code>sample_count</code> conversions, each checked: a code at or above 2^<code>adc_bits</code> is <code>CodeOutOfScale</code>. If
+<code>max_spread_codes</code> is set and the largest sample minus the smallest is more, the reading is <code>Unstable</code>. The mean is
+<code>(sum + count / 2) / count</code>. The code is a number of ADC steps; the driver treats a node ratio as <code>code / 2^bits</code> (one step
 different from <code>code / (2^bits - 1)</code>, which is inside the quantisation; pinned by a test, <strong>not verified on hardware</strong>).</p>
 <h2 id="2-classifying-the-code">2. Classifying the code<a class="headerlink" href="#2-classifying-the-code" title="Permanent link">&para;</a></h2>
 <p>Before any arithmetic the driver rules out the codes that cannot be a thermistor:</p>
@@ -1275,6 +1279,11 @@ from that code, not from the converter's top code. With 12 bits, a 3300 mV refer
 tops out at code 3723, so with the default margin of 2 the codes from 3720 up are the fault. The margins are in codes,
 so on a 20-bit or wider converter two codes are noise: choose them from the noise of the node (see
 <a href="../reference-and-supplies/">Reference and supplies</a>).</p>
+<p>Each sample is classified, not only the mean. With averaging, one sample at a rail makes the reading that fault, and
+<code>OpenCircuit</code> when both rails were seen: a loose contact must not be averaged into a temperature. Three samples at
+25 °C and one at full scale would otherwise read as 14 °C (12 bits, B 3950).</p>
+<p>The margin must also cover the converter's own error. A thermistor that is cut puts the node at the supply, and an ADC
+that reads 10 codes low there needs a margin above 10, or the cut wire reads as very cold.</p>
 <h2 id="3-from-the-node-to-a-resistance">3. From the node to a resistance<a class="headerlink" href="#3-from-the-node-to-a-resistance" title="Permanent link">&para;</a></h2>
 <p>With <code>r = code / 2^bits</code> (or <code>code / 2^bits * vref / supply</code> when the reference and the supply differ):</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>low side:   Rn = Rs * r / (1 - r)

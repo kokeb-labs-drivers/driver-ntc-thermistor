@@ -16,7 +16,7 @@
         <link rel="prev" href="../datasheet/">
       
       
-        <link rel="next" href="../diagrams/">
+        <link rel="next" href="../verification/">
       
       
         
@@ -585,6 +585,8 @@
       
         
       
+        
+      
     
     
     
@@ -641,6 +643,8 @@
   
     
     
+      
+        
       
         
       
@@ -858,6 +862,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#requirements-and-their-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requirements and their tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#fuzz-tests" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -905,6 +920,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1024,6 +1067,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#requirements-and-their-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requirements and their tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#fuzz-tests" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1110,51 +1164,63 @@ gates, on every pull request.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/tests/test_ntc_thermistor.cpp"><code>tests/test_ntc_thermistor.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/tests/test_ntc_thermistor.cpp"><code>tests/test_ntc_thermistor.cpp</code></a></td>
 <td><code>Validate()</code> at every boundary (as <code>static_assert</code>), presets as data, lifecycle, the rails and margins in both topologies, the window and offset, averaging, <code>Unstable</code>, the bound, the helpers</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/tests/test_model.cpp"><code>tests/test_model.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/tests/test_model.cpp"><code>tests/test_model.cpp</code></a></td>
 <td>The driver against the model: <code>Ln16()</code>, exactness at the rows, agreement with the true curve of every part over its range, interpolation bounds, round trip, symmetry, separate supply and reference, no wrap, purity</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/tests/test_curves.cpp"><code>tests/test_curves.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/tests/test_curves.cpp"><code>tests/test_curves.cpp</code></a></td>
 <td>Steinhart-Hart mode against <code>std::log</code> in both topologies and its validation, the bound's terms (B on a table, <code>curve_error_mc</code>), the faults with a reference above the supply, the table ends, the cap on the waits</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/tree/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/tests/generated"><code>tests/generated/</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/tree/66a8bc92b3caaacbf14e2a2ed684483868e9d717/tests/generated"><code>tests/generated/</code></a></td>
 <td>The output of <code>tools/ntc_table.py</code> (built at test time) is a valid table that <code>Convert()</code> follows to 0.06 K; the tool's own checks run as a test</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/tests/test_bias.cpp"><code>tests/test_bias.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/tests/test_bias.cpp"><code>tests/test_bias.cpp</code></a></td>
 <td>The order of port calls and the divider off on every path</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/tests/test_errors.cpp"><code>tests/test_errors.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/tests/test_errors.cpp"><code>tests/test_errors.cpp</code></a></td>
 <td>Every error value the driver can return is returned by a real call; <code>ToString</code>, <code>Result</code>, version</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/tests/test_kconfig.cpp"><code>tests/test_kconfig.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/tests/test_contract.cpp"><code>tests/test_contract.cpp</code></a></td>
+<td>Which error comes first, zero values on failure, the driver after a failure, the defaults, the equations to the ohm and to 5 mK, <code>noexcept</code>, no heap (<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/tests/test_heap_calls.cpp"><code>test_heap_calls.cpp</code></a> counts the allocations)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/tests/esp32_port_check.cpp"><code>tests/esp32_port_check.cpp</code></a></td>
+<td>The ESP32 example's port against stub ESP-IDF headers: calibration per channel, a cut or shorted thermistor within the ADC's error</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/tests/bench_test_check.cpp"><code>tests/bench_test_check.cpp</code></a></td>
+<td>The bench test itself: it passes a good rig and fails a bad thermistor or rig</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/tests/test_kconfig.cpp"><code>tests/test_kconfig.cpp</code></a></td>
 <td>The menuconfig defaults, the curve choices</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/tests/test_documented.cpp"><code>tests/test_documented.cpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/tests/test_documented.cpp"><code>tests/test_documented.cpp</code></a></td>
 <td>Documented figures and limits: defaults, range ends, register tables</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/tests/mock_ntc_thermistor.hpp"><code>tests/mock_ntc_thermistor.hpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/tests/mock_ntc_thermistor.hpp"><code>tests/mock_ntc_thermistor.hpp</code></a></td>
 <td>The model and the mock ports</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/tree/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/tests/compile_fail"><code>tests/compile_fail/</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/tree/66a8bc92b3caaacbf14e2a2ed684483868e9d717/tests/compile_fail"><code>tests/compile_fail/</code></a></td>
 <td>Ports and configurations that must not compile</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/tests/check_install.cmake"><code>tests/check_install.cmake</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/tests/check_install.cmake"><code>tests/check_install.cmake</code></a></td>
 <td><code>find_package(ntc_thermistor)</code> from an installed package</td>
 </tr>
 <tr>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/tree/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/tests/docs"><code>tests/docs/</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/tree/66a8bc92b3caaacbf14e2a2ed684483868e9d717/tests/docs"><code>tests/docs/</code></a></td>
 <td>Every code example on the docs pages, compiled</td>
 </tr>
 </tbody>
@@ -1221,16 +1287,35 @@ steps for the step rule:</p>
 </table>
 <p>Each case runs for the parts and for both divider topologies, 10, 12 and 16 bits. The interpolation bounds the
 tests assert are pinned numbers measured from the model (see <a href="../conversion/">Conversion</a>), not loosened to pass.</p>
+<h2 id="requirements-and-their-tests">Requirements and their tests<a class="headerlink" href="#requirements-and-their-tests" title="Permanent link">&para;</a></h2>
+<p><strong>Requirements traced to host tests; not verified on hardware; not certified.</strong></p>
+<p><a href="../requirements.yml"><code>docs/requirements.yml</code></a> lists what the driver promises, one testable statement per entry with its
+source. Each entry is approved or proposed; the page says how many are approved. A test names the requirements it
+verifies in one comment line above it, and the code of a safety requirement names it too:</p>
+<div class="language-cpp highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">// Verifies: REQ-NTC-021, REQ-NTC-026, REQ-NTC-031</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">TEST_CASE</span><span class="p">(</span><span class="s">"One sample at a rail is that rail's fault, never averaged into a temperature"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span></code></pre></div>
+<p><a href="../verification/">Verification</a> and the promises on <a href="../contract/">Contract</a> are generated from the two. After a change,
+run the generator from a <a href="https://github.com/kokeb-labs/ci-tools/blob/main/docs/ru-traceability.md">ci-tools</a> checkout:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python3<span class="w"> </span>../ci-tools/tools/traceability/traceability.py<span class="w"> </span>write
+</span></code></pre></div>
+<p>When a requirement changes its meaning, raise its <code>version</code>; every tag must then name the new one, so each test is
+looked at again. Results never go into the repository: the <code>Traceability</code> job reads them from the host tests of the
+same run and keeps the matrix, per compiler, in the run's <code>traceability</code> artifact. The hardware column says "not run".
+For now the job only reports: a finding is a warning.</p>
+<p><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/tools/mutants/requirements.txt"><code>tools/mutants/requirements.txt</code></a> shows that the tests can fail: it breaks the code
+in one or more ways per requirement, and for each break a test linked to that requirement failed (or its compile-time
+check), without the fuzzer.</p>
 <h2 id="fuzz-tests">Fuzz tests<a class="headerlink" href="#fuzz-tests" title="Permanent link">&para;</a></h2>
 <p>Everything the driver reads is a code from the port's ADC, so the code is the untrusted input.
-<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/tests/fuzz/fuzz_ntc_thermistor.cpp"><code>tests/fuzz/fuzz_ntc_thermistor.cpp</code></a> lets libFuzzer choose a configuration (a
+<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/tests/fuzz/fuzz_ntc_thermistor.cpp"><code>tests/fuzz/fuzz_ntc_thermistor.cpp</code></a> lets libFuzzer choose a configuration (a
 beta curve, the example preset, the generic preset, a table built from fuzzed pairs, or none), then up to 48 driver
 calls, and on every conversion what the ADC does: pass the code the divider model gives for the simulated resistance,
 fail, return a rail code, a value above scale, or a code that wobbles. After every call it checks the driver's promises
 and aborts, naming the line, when one breaks:</p>
 <ul>
 <li>a failed call carries an <code>Error</code> this driver returns and a zeroed value; a node code at the open rail is never <code>Ok</code>
-  and never the other fault;</li>
+  and never the other fault, also when it is one sample of several;</li>
 <li>before <code>EnsureInitialized()</code> succeeds no port call is made; <code>InvalidArgument</code> means none was made; an empty curve, or
   a beta curve without a window, is always <code>InvalidArgument</code>;</li>
 <li>an <code>Ok</code> temperature lies inside the window and, in table mode, inside the table's span plus the offset; in beta mode
@@ -1242,20 +1327,20 @@ and aborts, naming the line, when one breaks:</p>
 <li>every ADC call has <code>channel == Config::adc_channel</code>, a read makes at most <code>sample_count</code> conversions, and a bad
   <code>SetConfig()</code> leaves the old configuration.</li>
 </ul>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># libFuzzer needs Clang (on macOS, Homebrew's LLVM)</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build-fuzz<span class="w"> </span>-DCMAKE_CXX_COMPILER<span class="o">=</span>clang++<span class="w"> </span>-DNTC_THERMISTOR_BUILD_TESTS<span class="o">=</span>ON<span class="w"> </span>-DNTC_THERMISTOR_BUILD_FUZZERS<span class="o">=</span>ON
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build-fuzz<span class="w"> </span>--target<span class="w"> </span>fuzz_ntc_thermistor
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>./build-fuzz/tests/fuzz/fuzz_ntc_thermistor<span class="w"> </span>-max_total_time<span class="o">=</span><span class="m">120</span><span class="w"> </span>tests/fuzz/corpus/fuzz_ntc_thermistor
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># libFuzzer needs Clang (on macOS, Homebrew's LLVM)</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build-fuzz<span class="w"> </span>-DCMAKE_CXX_COMPILER<span class="o">=</span>clang++<span class="w"> </span>-DNTC_THERMISTOR_BUILD_TESTS<span class="o">=</span>ON<span class="w"> </span>-DNTC_THERMISTOR_BUILD_FUZZERS<span class="o">=</span>ON
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build-fuzz<span class="w"> </span>--target<span class="w"> </span>fuzz_ntc_thermistor
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>./build-fuzz/tests/fuzz/fuzz_ntc_thermistor<span class="w"> </span>-max_total_time<span class="o">=</span><span class="m">120</span><span class="w"> </span>tests/fuzz/corpus/fuzz_ntc_thermistor
 </span></code></pre></div>
 <p>The same file also builds without libFuzzer as <code>fuzz_replay_fuzz_ntc_thermistor</code>, and CTest replays every input in
-<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/tree/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/tests/fuzz/corpus/fuzz_ntc_thermistor"><code>tests/fuzz/corpus/fuzz_ntc_thermistor/</code></a> on GCC and Clang
+<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/tree/66a8bc92b3caaacbf14e2a2ed684483868e9d717/tests/fuzz/corpus/fuzz_ntc_thermistor"><code>tests/fuzz/corpus/fuzz_ntc_thermistor/</code></a> on GCC and Clang
 (<code>ntc_thermistor_fuzz_ntc_thermistor_corpus</code>): the seeds, and every input that ever broke a promise (name it
 <code>regress-*</code>), so a fixed bug stays fixed. CI fuzzes for 120 s on every pull request, from the seeds plus a corpus it
 keeps between runs (job <code>Host quality / fuzz</code>).</p>
 <h2 id="quality-gates">Quality gates<a class="headerlink" href="#quality-gates" title="Permanent link">&para;</a></h2>
 <p>The <code>Host quality</code> job measures the library code, <code>inc/</code> and <code>src/</code> only (tests and examples are left out), and
 fails when a value is over the limits of this repository's assurance level, <code>high</code> (set in
-<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/.kokeb/handbook.yml"><code>.kokeb/handbook.yml</code></a>, defined by the handbook's ADR-0020):</p>
+<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/.kokeb/handbook.yml"><code>.kokeb/handbook.yml</code></a>, defined by the handbook's ADR-0020):</p>
 <table>
 <thead>
 <tr>
@@ -1308,23 +1393,23 @@ fails when a value is over the limits of this repository's assurance level, <cod
 </tbody>
 </table>
 <p>The reports are in the run's <code>host-quality-reports</code> artifact and its step summary. To run the gates locally:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Coverage (GCC 14 or later), then the complexity limits</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build-cov<span class="w"> </span>-DCMAKE_CXX_COMPILER<span class="o">=</span>g++-14<span class="w"> </span>-DNTC_THERMISTOR_BUILD_TESTS<span class="o">=</span>ON<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-DCMAKE_CXX_FLAGS<span class="o">=</span><span class="s2">"--coverage -O0 -fcondition-coverage"</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build-cov<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ctest<span class="w"> </span>--test-dir<span class="w"> </span>build-cov
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>gcovr<span class="w"> </span>--root<span class="w"> </span>.<span class="w"> </span>--filter<span class="w"> </span>inc/<span class="w"> </span>--filter<span class="w"> </span>src/<span class="w"> </span>--merge-lines<span class="w"> </span>--exclude-unreachable-branches<span class="w"> </span>--txt<span class="w"> </span>build-cov
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>lizard<span class="w"> </span>-m<span class="w"> </span>-C<span class="w"> </span><span class="m">15</span><span class="w"> </span>-L<span class="w"> </span><span class="m">60</span><span class="w"> </span>-a<span class="w"> </span><span class="m">6</span><span class="w"> </span>inc<span class="w"> </span>src
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Sanitizers (Clang)</span>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build-san<span class="w"> </span>-DCMAKE_CXX_COMPILER<span class="o">=</span>clang++<span class="w"> </span>-DNTC_THERMISTOR_BUILD_TESTS<span class="o">=</span>ON<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span>-DCMAKE_CXX_FLAGS<span class="o">=</span><span class="s2">"-fsanitize=address,undefined -fno-sanitize-recover=all -O1 -g"</span>
-</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build-san<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ctest<span class="w"> </span>--test-dir<span class="w"> </span>build-san<span class="w"> </span>--output-on-failure
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Coverage (GCC 14 or later), then the complexity limits</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build-cov<span class="w"> </span>-DCMAKE_CXX_COMPILER<span class="o">=</span>g++-14<span class="w"> </span>-DNTC_THERMISTOR_BUILD_TESTS<span class="o">=</span>ON<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>-DCMAKE_CXX_FLAGS<span class="o">=</span><span class="s2">"--coverage -O0 -fcondition-coverage"</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build-cov<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ctest<span class="w"> </span>--test-dir<span class="w"> </span>build-cov
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>gcovr<span class="w"> </span>--root<span class="w"> </span>.<span class="w"> </span>--filter<span class="w"> </span>inc/<span class="w"> </span>--filter<span class="w"> </span>src/<span class="w"> </span>--merge-lines<span class="w"> </span>--exclude-unreachable-branches<span class="w"> </span>--txt<span class="w"> </span>build-cov
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>lizard<span class="w"> </span>-m<span class="w"> </span>-C<span class="w"> </span><span class="m">15</span><span class="w"> </span>-L<span class="w"> </span><span class="m">60</span><span class="w"> </span>-a<span class="w"> </span><span class="m">6</span><span class="w"> </span>inc<span class="w"> </span>src
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Sanitizers (Clang)</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>cmake<span class="w"> </span>-S<span class="w"> </span>.<span class="w"> </span>-B<span class="w"> </span>build-san<span class="w"> </span>-DCMAKE_CXX_COMPILER<span class="o">=</span>clang++<span class="w"> </span>-DNTC_THERMISTOR_BUILD_TESTS<span class="o">=</span>ON<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span>-DCMAKE_CXX_FLAGS<span class="o">=</span><span class="s2">"-fsanitize=address,undefined -fno-sanitize-recover=all -O1 -g"</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build-san<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ctest<span class="w"> </span>--test-dir<span class="w"> </span>build-san<span class="w"> </span>--output-on-failure
 </span></code></pre></div>
 <p>The fuzz gate runs locally as shown in <a href="#fuzz-tests">Fuzz tests</a>.</p>
-<p>clang-tidy 20 (<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/_config/.clang-tidy"><code>_config/.clang-tidy</code></a>: bugprone, CERT, clang-analyzer,
+<p>clang-tidy 20 (<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/_config/.clang-tidy"><code>_config/.clang-tidy</code></a>: bugprone, CERT, clang-analyzer,
 cppcoreguidelines, modernize, performance, portability and readability, each disabled check with its reason) and
 cppcheck (strict) run in the <code>C++ lint</code> and <code>Repository checks</code> jobs and fail on any finding.</p>
-<p>The <code>MISRA</code> job (<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/.github/workflows/ci-misra.yml"><code>ci-misra.yml</code></a>) runs the shared <code>ru-misra</code> workflow of
+<p>The <code>MISRA</code> job (<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/.github/workflows/ci-misra.yml"><code>ci-misra.yml</code></a>) runs the shared <code>ru-misra</code> workflow of
 ci-tools at level <code>high</code>: it traces a host build and the Cortex-M build (<code>ntc_thermistor_optimised_build</code>) of every
 translation unit, checks them against MISRA C++:2023 and the handbook's C++20 profile (the CodeQL coding-standards
 and profile packs, plus the validated clang-tidy and cppcheck checks), and reports each finding against the
@@ -1333,7 +1418,7 @@ its deviation on the line before it (<code>// codeql::misra_deviation_next_line(
 of <code>inc/ntc_thermistor.hpp</code>). Until the repository is public the job runs with <code>open_source_prerelease: true</code>, the
 declaration that the code is released under the licence in <code>LICENSE</code> and is to be published.</p>
 <h2 id="ci-workflows">CI workflows<a class="headerlink" href="#ci-workflows" title="Permanent link">&para;</a></h2>
-<p>Everything runs from <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/.github/workflows/ci.yml"><code>ci.yml</code></a>, which calls one workflow file per check and ends in
+<p>Everything runs from <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/.github/workflows/ci.yml"><code>ci.yml</code></a>, which calls one workflow file per check and ends in
 the <code>CI gate</code> job, the single required check (<code>CI gate / gate</code>).</p>
 <table>
 <thead>
@@ -1346,6 +1431,10 @@ the <code>CI gate</code> job, the single required check (<code>CI gate / gate</c
 <tr>
 <td>Host tests</td>
 <td>GCC, then Clang (one job), build and run every test above, then build and run <code>examples/host</code> on its own</td>
+</tr>
+<tr>
+<td>Traceability</td>
+<td>Every requirement has a test, every tag names a current requirement, and the results of the linked tests (report only, see <a href="#requirements-and-their-tests">Requirements and their tests</a>)</td>
 </tr>
 <tr>
 <td>Host quality</td>
@@ -1404,10 +1493,10 @@ driver states how far it has been checked as a level, in <code>driver.yml</code>
 </tr>
 </tbody>
 </table>
-<p>An MCU example (<a href="../examples/">Examples</a>) is the bench test: run it on the chip and compare what it logs with what the
-chip should report. Record the rig and the result in the pull request's bench-status section; the
-<code>hardware-validation</code> skill says what evidence each level needs and how to write the rig document.
-<code>tools/check_hardware.py</code> keeps the level, the badge and the evidence in step.</p>
+<p>The bench test is ready and <strong>not yet run</strong>: <a href="../bench-rig/">Bench rig</a> has the wiring, the steps, the limits and the
+requirements that hardware cannot show. Its own logic is tested on the host against a model of the rig
+(<code>ntc_thermistor_bench_test_check</code>). The <code>hardware-validation</code> skill says what evidence each level needs and how to write
+the rig document. <code>tools/check_hardware.py</code> keeps the level, the badge and the evidence in step.</p>
 
 
 
@@ -1462,13 +1551,13 @@ chip should report. Record the rig and the result in the pull request's bench-st
         
         
           
-          <a href="../diagrams/" class="md-footer__link md-footer__link--next" aria-label="Next: Figures">
+          <a href="../verification/" class="md-footer__link md-footer__link--next" aria-label="Next: Verification">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Figures
+                Verification
               </div>
             </div>
             <div class="md-footer__button md-icon">

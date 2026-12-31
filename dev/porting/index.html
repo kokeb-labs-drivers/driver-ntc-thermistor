@@ -587,6 +587,8 @@
       
         
       
+        
+      
     
     
     
@@ -974,6 +976,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bench-rig/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bench rig
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -989,6 +1019,8 @@
   
     
     
+      
+        
       
         
       
@@ -1170,7 +1202,7 @@
 <h1 id="porting">Porting<a class="headerlink" href="#porting" title="Permanent link">&para;</a></h1>
 <p>Run the driver on a new MCU by writing one class: the port.</p>
 <p>The driver calls hooks on a class you derive from <code>ntc_thermistor::AdcInterface&lt;Self&gt;</code> (in
-<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/inc/ntc_thermistor_adc_interface.hpp"><code>inc/ntc_thermistor_adc_interface.hpp</code></a>). The base declares no hook; the
+<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/inc/ntc_thermistor_adc_interface.hpp"><code>inc/ntc_thermistor_adc_interface.hpp</code></a>). The base declares no hook; the
 driver template is constrained by the <code>ntc_thermistor::AdcPort</code> concept, so a missing or misdeclared hook is a
 compile error with a message that names it.</p>
 <h2 id="what-you-implement">What you implement<a class="headerlink" href="#what-you-implement" title="Permanent link">&para;</a></h2>
@@ -1271,8 +1303,9 @@ start-up. A port for a board where the divider is always powered either leaves <
 0) or provides it as a successful no-op, as the ESP32 example does when no GPIO is set: a <code>SetBias()</code> that returns
 <code>false</code> is a <code>Bus</code> error at <code>EnsureInitialized()</code>.</p>
 <h2 id="codes-and-millivolts">Codes and millivolts<a class="headerlink" href="#codes-and-millivolts" title="Permanent link">&para;</a></h2>
-<p>Return the raw count. If your SDK gives only calibrated millivolts, map them back to a code of <code>adc_bits</code> bits over the
-full scale and declare that full scale (see <a href="../reference-and-supplies/">Reference, range and supplies</a>):</p>
+<p>Return the raw count when it follows the supply or a known reference. If your SDK gives only calibrated millivolts, map
+them back to a code of <code>adc_bits</code> bits over the full scale and declare that full scale (see <a href="../reference-and-supplies/">Reference, range and
+supplies</a>):</p>
 <div class="language-cpp highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">// A port that only has calibrated millivolts: map them back to a code of</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1">// `adc_bits` bits.</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kt">bool</span><span class="w"> </span><span class="nf">platform_adc_read_mv</span><span class="p">(</span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">channel</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="o">&amp;</span><span class="w"> </span><span class="n">millivolts</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="p">;</span>
@@ -1293,8 +1326,8 @@ full scale and declare that full scale (see <a href="../reference-and-supplies/"
 </span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span><span class="p">}</span>
 </span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="p">};</span>
 </span></code></pre></div>
-<p>The ESP32 example, <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/3248b8ac9f94ea582ab9cd57a602f1037ef6be30/examples/esp32/main/esp32_ntc_thermistor_port.hpp"><code>esp32_ntc_thermistor_port.hpp</code></a>, uses the
-one-shot ADC and an optional GPIO.</p>
+<p>The ESP32 example, <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/examples/esp32/main/esp32_ntc_thermistor_port.hpp"><code>esp32_ntc_thermistor_port.hpp</code></a>, uses the
+one-shot ADC with its calibration (one code per millivolt) and an optional GPIO.</p>
 <h2 id="describing-your-part-and-your-hardware">Describing your part and your hardware<a class="headerlink" href="#describing-your-part-and-your-hardware" title="Permanent link">&para;</a></h2>
 <p>Porting also covers the documentation of a board: <a href="../hardware/">Hardware</a> has the recipe for adapting <code>hardware.yml</code>
 and the chip card to your thermistor, and <a href="../presets/">Presets</a> how to declare the part as data.</p>
