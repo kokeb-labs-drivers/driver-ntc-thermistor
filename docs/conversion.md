@@ -32,9 +32,9 @@ logarithm is an integer function, `Ln16()`, accurate to within one unit of 2^-16
 
 ## 1. The code
 
-`Read()` takes `sample_count` conversions, each checked: a code at or above 2^`adc_bits` is `CodeOutOfScale`. The mean
-is `(sum + count / 2) / count`. If `max_spread_codes` is set and the largest sample minus the smallest is more, the
-reading is `Unstable`. The code is a number of ADC steps; the driver treats a node ratio as `code / 2^bits` (one step
+`Read()` takes `sample_count` conversions, each checked: a code at or above 2^`adc_bits` is `CodeOutOfScale`. If
+`max_spread_codes` is set and the largest sample minus the smallest is more, the reading is `Unstable`. The mean is
+`(sum + count / 2) / count`. The code is a number of ADC steps; the driver treats a node ratio as `code / 2^bits` (one step
 different from `code / (2^bits - 1)`, which is inside the quantisation; pinned by a test, **not verified on hardware**).
 
 ## 2. Classifying the code
@@ -52,6 +52,13 @@ from that code, not from the converter's top code. With 12 bits, a 3300 mV refer
 tops out at code 3723, so with the default margin of 2 the codes from 3720 up are the fault. The margins are in codes,
 so on a 20-bit or wider converter two codes are noise: choose them from the noise of the node (see
 [Reference and supplies](reference-and-supplies.md)).
+
+Each sample is classified, not only the mean. With averaging, one sample at a rail makes the reading that fault, and
+`OpenCircuit` when both rails were seen: a loose contact must not be averaged into a temperature. Three samples at
+25 °C and one at full scale would otherwise read as 14 °C (12 bits, B 3950).
+
+The margin must also cover the converter's own error. A thermistor that is cut puts the node at the supply, and an ADC
+that reads 10 codes low there needs a margin above 10, or the cut wire reads as very cold.
 
 ## 3. From the node to a resistance
 

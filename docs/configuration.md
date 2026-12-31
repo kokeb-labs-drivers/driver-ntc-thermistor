@@ -49,7 +49,7 @@ table generator, and how to write your own.
 | `series_ohm` | 10 000 | The other resistor, 1 to 16 777 216 |
 | `series_tol_ppm` | 0 | Its tolerance |
 | `adc_vref_mv`, `divider_supply_mv` | 0, 0 | 0 and 0 is ratiometric; otherwise both are 1 to 20 000 mV |
-| `open_margin_codes`, `short_margin_codes` | 2, 2 | Codes at each rail that count as a fault; at least 1 when `adc_vref_mv` is set |
+| `open_margin_codes`, `short_margin_codes` | 2, 2 | Codes at each rail that count as a fault; at least 1 when `adc_vref_mv` is set, and more than the ADC's error at the rail ([Conversion](conversion.md#2-classifying-the-code)) |
 
 ```cpp title="configuration.cpp"
 --8<-- "tests/docs/configuration.cpp:high-side"

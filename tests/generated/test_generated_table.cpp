@@ -38,6 +38,7 @@ Config MakeConfig() {
   return c;
 }
 
+// Verifies: REQ-NTC-044
 TEST_CASE("The generated table is valid and covers -40 to 150 degC") {
   const Config c = MakeConfig();
   CHECK(ntc_thermistor::Validate(c) == Error::Ok);
@@ -46,20 +47,24 @@ TEST_CASE("The generated table is valid and covers -40 to 150 degC") {
   CHECK_EQ(c.curve.table[38].temperature_mc, 150'000);
 }
 
+// Verifies: REQ-NTC-044
 TEST_CASE("Convert on the generated table follows the Steinhart-Hart equation") {
   const Config c = MakeConfig();
   double worst = 0.0;
+  int converted = 0;
   for (uint32_t code = 2000U; code < 65'000U; code += 97U) {
     const auto r = ntc_thermistor::Convert(c, code);
     if (!r) {
       continue; // an end of the table: a range error is the contract
     }
+    ++converted;
     const double ohms = 10'000.0 * (static_cast<double>(code) / 65'536.0) /
                         (1.0 - (static_cast<double>(code) / 65'536.0));
     const double want = ShCelsius(ohms);
     const double got = static_cast<double>(r.value.temperature_mc) / 1000.0;
     worst = (std::fabs(got - want) > worst) ? std::fabs(got - want) : worst;
   }
+  CHECK(converted > 500);
   CHECK(worst < 0.06); // the table's interpolation error at 5 K rows, plus the
                        // integer logarithm
 }

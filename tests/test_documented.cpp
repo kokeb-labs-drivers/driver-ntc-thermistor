@@ -45,6 +45,7 @@ Config Separate(uint32_t vref_mv, uint32_t supply_mv) {
 
 } // namespace
 
+// Verifies: REQ-NTC-034
 TEST_CASE("documented: divider and tolerance ranges include their ends") {
   CHECK(Accepts([](Config& c) { c.series_ohm = 1; }));
   CHECK(Accepts([](Config& c) { c.series_ohm = ntc_thermistor::kMaxSeriesOhm; }));
@@ -59,6 +60,7 @@ TEST_CASE("documented: divider and tolerance ranges include their ends") {
       !Accepts([](Config& c) { c.curve.curve_error_mc = ntc_thermistor::kMaxCurveErrorMc + 1U; }));
 }
 
+// Verifies: REQ-NTC-034
 TEST_CASE("documented: a separate reference and supply are 1 to 20000 mV each") {
   CHECK(Validate(Separate(1, 1)) == Error::Ok);
   CHECK(Validate(Separate(ntc_thermistor::kMaxSupplyMv, ntc_thermistor::kMaxSupplyMv)) ==
@@ -69,6 +71,7 @@ TEST_CASE("documented: a separate reference and supply are 1 to 20000 mV each") 
   CHECK(Validate(Separate(3300, ntc_thermistor::kMaxSupplyMv + 1U)) == Error::InvalidArgument);
 }
 
+// Verifies: REQ-NTC-020
 TEST_CASE("documented: a reference above the supply lowers the highest reachable code") {
   // 3.3 V reference over a 1.65 V divider: the node cannot read above half scale.
   CHECK_EQ(detail::RailTop(Separate(3300, 1650)), 2047U);
@@ -76,6 +79,7 @@ TEST_CASE("documented: a reference above the supply lowers the highest reachable
   CHECK_EQ(detail::RailTop(Table()), 4095U);
 }
 
+// Verifies: REQ-NTC-009, REQ-NTC-023
 TEST_CASE("documented: the spread limit is the largest accepted difference of the samples") {
   Config c = Table();
   c.sample_count = 3;
@@ -93,6 +97,7 @@ TEST_CASE("documented: the spread limit is the largest accepted difference of th
   CHECK(sensor.Read().error == Error::Unstable);
 }
 
+// Verifies: REQ-NTC-047
 TEST_CASE("documented: signed and unsigned division round to the nearest") {
   CHECK_EQ(detail::DivRound(5, 2), 3);
   CHECK_EQ(detail::DivRound(-5, 2), -3); // halves go away from zero
@@ -104,6 +109,7 @@ TEST_CASE("documented: signed and unsigned division round to the nearest") {
   CHECK_EQ(detail::Ln16(1U), 0U);
 }
 
+// Verifies: REQ-NTC-047
 TEST_CASE("documented: products, sums and differences saturate instead of wrapping") {
   constexpr uint64_t kMax = std::numeric_limits<uint64_t>::max();
   CHECK_EQ(detail::SatMul(kMax, 1U), kMax);

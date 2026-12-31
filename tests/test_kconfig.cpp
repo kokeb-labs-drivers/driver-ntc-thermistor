@@ -9,6 +9,7 @@
 #include "test_harness.hpp"
 
 #ifdef KCONFIG_SET
+// Verifies: REQ-NTC-039
 TEST_CASE("Kconfig values reach the Config") {
   constexpr ntc_thermistor::Config kCfg = ntc_thermistor::KconfigDefaults();
   CHECK_EQ(kCfg.adc_channel, 2);
@@ -24,13 +25,27 @@ TEST_CASE("Kconfig values reach the Config") {
   static_assert(ntc_thermistor::Validate(kCfg) == ntc_thermistor::Error::Ok);
 }
 #elif defined(KCONFIG_PRESET)
+// Verifies: REQ-NTC-039
 TEST_CASE("The menuconfig curve choice selects a preset") {
   constexpr ntc_thermistor::Config kCfg = ntc_thermistor::KconfigDefaults();
   CHECK_EQ(kCfg.curve.table.size(), 39U);
   CHECK_EQ(kCfg.adc_bits, 12);
   CHECK(ntc_thermistor::Validate(kCfg) == ntc_thermistor::Error::Ok);
 }
+#elif defined(KCONFIG_GENERIC)
+// Verifies: REQ-NTC-039
+TEST_CASE("The menuconfig default curve is the generic preset; it needs the window of the menu") {
+  ntc_thermistor::Config cfg = ntc_thermistor::KconfigDefaults();
+  CHECK_EQ(cfg.curve.r0_ohm, 10'000U);
+  CHECK_EQ(cfg.curve.b_kelvin, 3'950U);
+  CHECK(cfg.curve.table.empty());
+  CHECK(ntc_thermistor::Validate(cfg) == ntc_thermistor::Error::InvalidArgument); // no window
+  cfg.min_temperature_mc = -40'000;
+  cfg.max_temperature_mc = 125'000;
+  CHECK(ntc_thermistor::Validate(cfg) == ntc_thermistor::Error::Ok);
+}
 #else
+// Verifies: REQ-NTC-039, REQ-NTC-040
 TEST_CASE("Without Kconfig, KconfigDefaults() equals Config{}: no part, so it "
           "is refused") {
   constexpr ntc_thermistor::Config kCfg = ntc_thermistor::KconfigDefaults();

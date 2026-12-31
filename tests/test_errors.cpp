@@ -94,7 +94,8 @@ void RunScenarios() {
 
 } // namespace
 
-TEST_CASE("Every driver-specific Error value is returned by some call") {
+// Verifies: REQ-NTC-048
+TEST_CASE("Every driver-specific Error value is returned by some call, and six base values never") {
   RunScenarios();
   for (int v = 0; v < 256; ++v) {
     const auto e = static_cast<Error>(v);
@@ -113,35 +114,43 @@ TEST_CASE("Every driver-specific Error value is returned by some call") {
   CHECK(Seen()[static_cast<uint8_t>(Error::NotInitialized)]);
   CHECK(Seen()[static_cast<uint8_t>(Error::InvalidArgument)]);
   CHECK(Seen()[static_cast<uint8_t>(Error::Bus)]);
+  for (const Error never : {Error::Timeout, Error::DeviceIdMismatch, Error::Crc, Error::Busy,
+                            Error::DeviceFault, Error::Unsupported}) {
+    CHECK(!Seen()[static_cast<uint8_t>(never)]);
+  }
 }
 
+// Verifies: REQ-NTC-050
 TEST_CASE("ToString names every enumerator and says Unknown for anything else") {
-  const Error all[] = {Error::Ok,
-                       Error::NotInitialized,
-                       Error::InvalidArgument,
-                       Error::Bus,
-                       Error::Timeout,
-                       Error::DeviceIdMismatch,
-                       Error::Crc,
-                       Error::Busy,
-                       Error::DeviceFault,
-                       Error::Unsupported,
-                       Error::OpenCircuit,
-                       Error::ShortCircuit,
-                       Error::BelowRange,
-                       Error::AboveRange,
-                       Error::Unstable,
-                       Error::CodeOutOfScale};
-  for (const Error e : all) {
-    const char* name = ntc_thermistor::ToString(e);
-    CHECK(std::strcmp(name, "Unknown") != 0);
-    CHECK(std::strlen(name) > 1U);
+  struct Named {
+    Error error;
+    const char* name;
+  };
+  const Named all[] = {{Error::Ok, "Ok"},
+                       {Error::NotInitialized, "NotInitialized"},
+                       {Error::InvalidArgument, "InvalidArgument"},
+                       {Error::Bus, "Bus"},
+                       {Error::Timeout, "Timeout"},
+                       {Error::DeviceIdMismatch, "DeviceIdMismatch"},
+                       {Error::Crc, "Crc"},
+                       {Error::Busy, "Busy"},
+                       {Error::DeviceFault, "DeviceFault"},
+                       {Error::Unsupported, "Unsupported"},
+                       {Error::OpenCircuit, "OpenCircuit"},
+                       {Error::ShortCircuit, "ShortCircuit"},
+                       {Error::BelowRange, "BelowRange"},
+                       {Error::AboveRange, "AboveRange"},
+                       {Error::Unstable, "Unstable"},
+                       {Error::CodeOutOfScale, "CodeOutOfScale"}};
+  for (const Named& e : all) {
+    CHECK(std::strcmp(ntc_thermistor::ToString(e.error), e.name) == 0);
   }
   CHECK(std::strcmp(ntc_thermistor::ToString(static_cast<Error>(10)), "Unknown") == 0);
   CHECK(std::strcmp(ntc_thermistor::ToString(static_cast<Error>(22)), "Unknown") == 0);
   CHECK(std::strcmp(ntc_thermistor::ToString(static_cast<Error>(255)), "Unknown") == 0);
 }
 
+// Verifies: REQ-NTC-026
 TEST_CASE("Result carries a value or an error, and a failed result carries a "
           "zero value") {
   const auto ok = ntc_thermistor::Result<uint32_t>::Success(7);
@@ -154,6 +163,7 @@ TEST_CASE("Result carries a value or an error, and a failed result carries a "
   CHECK(!vf.ok() && !static_cast<bool>(vf));
 }
 
+// Verifies: REQ-NTC-049
 TEST_CASE("The version getters agree with the version header") {
   CHECK(std::strcmp(ntc_thermistor::GetDriverVersion(), NTC_THERMISTOR_VERSION_STRING) == 0);
   CHECK_EQ(ntc_thermistor::GetDriverVersionMajor(),

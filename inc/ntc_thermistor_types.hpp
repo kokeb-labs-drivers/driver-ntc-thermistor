@@ -53,10 +53,10 @@ enum class [[nodiscard]] Error : uint8_t {
   Busy = 7,             ///< Not returned by this driver.
   DeviceFault = 8,      ///< Not returned by this driver.
   Unsupported = 9,      ///< Not returned by this driver.
-  OpenCircuit = 16,     ///< The node is at the open rail: broken thermistor, cut
-                        ///< wire, missing part.
-  ShortCircuit = 17,    ///< The node is at the short rail: shorted part or wire,
-                        ///< collapsed supply.
+  OpenCircuit = 16,     ///< The node, or one sample of it, is at the open rail: broken
+                        ///< thermistor, cut wire, missing part.
+  ShortCircuit = 17,    ///< The node, or one sample of it, is at the short rail: shorted
+                        ///< part or wire, collapsed supply.
   BelowRange = 18,      ///< Colder than the curve or the window, or the resistance
                         ///< is above it.
   AboveRange = 19,      ///< Hotter than the curve or the window, or the resistance
@@ -116,6 +116,7 @@ constexpr const char* ToString(Error error) noexcept {
  * @brief The value of a call, or why there is none.
  * @tparam T The value type. `Result<void>` carries only the error.
  */
+// Implements: REQ-NTC-026
 template <typename T>
 struct [[nodiscard]] Result {
   T value{};              ///< The value; `T{}` when the call failed.
@@ -315,6 +316,7 @@ namespace detail {
 
 /// Whether `t` is a usable table: size, strictly falling resistance, strictly
 /// rising temperature.
+// Implements: REQ-NTC-036
 [[nodiscard]] constexpr bool TableValid(std::span<const TablePoint> t) noexcept {
   const std::size_t rows = t.size();
   if ((rows < kMinTableRows) || (rows > kMaxTableRows)) {
@@ -335,6 +337,7 @@ namespace detail {
 /// Whether the window is declared and above absolute zero (an equation
 /// extrapolates, so its window is the part's rated range; a window above
 /// absolute zero keeps 1/T positive at both ends).
+// Implements: REQ-NTC-035
 [[nodiscard]] constexpr bool WindowDeclared(const Config& config) noexcept {
   return (config.min_temperature_mc != kNoMinTemperatureMc) &&
          (config.max_temperature_mc != kNoMaxTemperatureMc) &&
@@ -374,6 +377,7 @@ inline constexpr int64_t kShLnSquaredQ16 = 32'300'000;
 
 /// Whether the curve of `config` is exactly one of a valid table,
 /// Steinhart-Hart or beta description.
+// Implements: REQ-NTC-035
 [[nodiscard]] constexpr bool CurveValid(const Config& config) noexcept {
   const Curve& c = config.curve;
   const bool common =
@@ -432,6 +436,7 @@ inline constexpr int64_t kShLnSquaredQ16 = 32'300'000;
  * @param config The configuration.
  * @return `Error::Ok` or `Error::InvalidArgument`.
  */
+// Implements: REQ-NTC-034
 [[nodiscard]] constexpr Error Validate(const Config& config) noexcept {
   const bool ok =
       detail::CurveValid(config) && detail::DividerValid(config) && detail::SamplingValid(config);

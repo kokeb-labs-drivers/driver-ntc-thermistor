@@ -57,6 +57,7 @@ struct Ratio {
 
 /// The node ratio of `code`: `code / 2^bits`, or scaled by reference over
 /// supply.
+// Implements: REQ-NTC-012
 [[nodiscard]] constexpr Ratio NodeRatio(const Config& config, uint32_t code) noexcept {
   const uint64_t scale = FullScale(config.adc_bits);
   if (Ratiometric(config)) {
@@ -69,6 +70,7 @@ struct Ratio {
 /// The highest code the node can reach: the ADC's top code, or fewer when the
 /// reference is above the divider's supply (the node then cannot read the codes
 /// above `2^bits * supply / reference`).
+// Implements: REQ-NTC-020
 [[nodiscard]] constexpr uint32_t RailTop(const Config& config) noexcept {
   const uint64_t scale = FullScale(config.adc_bits);
   uint64_t rail = scale;
@@ -84,6 +86,7 @@ struct Ratio {
  * @param code A sample or mean code.
  * @return `Ok`, `CodeOutOfScale`, `OpenCircuit` or `ShortCircuit`.
  */
+// Implements: REQ-NTC-018, REQ-NTC-019, REQ-NTC-022
 [[nodiscard]] constexpr Error ClassifyCode(const Config& config, uint32_t code) noexcept {
   const uint32_t scale = FullScale(config.adc_bits);
   if (code >= scale) {
@@ -106,6 +109,25 @@ struct Ratio {
   return (code <= low_margin) ? low_fault : Error::Ok;
 }
 
+/**
+ * @brief The fault of the samples of one reading: a sample at a rail is that rail's fault, so that
+ * a loose contact is never averaged into a temperature.
+ * @param config A valid configuration.
+ * @param lowest The smallest sample.
+ * @param highest The largest sample.
+ * @return `Ok`, `OpenCircuit` (also when both rails were seen) or `ShortCircuit`.
+ */
+// Implements: REQ-NTC-021
+[[nodiscard]] constexpr Error ClassifySamples(const Config& config, uint32_t lowest,
+                                              uint32_t highest) noexcept {
+  const Error low = ClassifyCode(config, lowest);
+  const Error high = ClassifyCode(config, highest);
+  if ((low == Error::OpenCircuit) || (high == Error::OpenCircuit)) {
+    return Error::OpenCircuit;
+  }
+  return (low != Error::Ok) ? low : high;
+}
+
 /// `numerator / divisor` in fine ohms (1/256 ohm), rounded; saturates when it
 /// does not fit.
 [[nodiscard]] constexpr uint64_t FineQuotient(uint64_t numerator, uint64_t divisor) noexcept {
@@ -125,6 +147,7 @@ struct Ratio {
  * @param code A code with `0 < num < den` (the classification guarantees it).
  * @return Fine ohms, rounded; the largest `uint64_t` when it does not fit.
  */
+// Implements: REQ-NTC-011
 [[nodiscard]] constexpr uint64_t DividerFine(const Config& config, uint32_t code) noexcept {
   const Ratio r = NodeRatio(config, code);
   const uint64_t series = config.series_ohm;
@@ -141,6 +164,7 @@ struct Ratio {
 
 /// The segment [i, i + 1] of `t` with `t[i].R >= r > t[i + 1].R`, by a search
 /// of constant bound.
+// Implements: REQ-NTC-013
 [[nodiscard]] constexpr std::size_t FindSegment(std::span<const TablePoint> t,
                                                 uint64_t r) noexcept {
   std::size_t lo = 0U;
@@ -167,6 +191,7 @@ struct Ratio {
  * @return Milli-degrees Celsius, rounded; `a`'s temperature if the rows'
  * logarithms agree.
  */
+// Implements: REQ-NTC-013
 [[nodiscard]] constexpr int32_t Interpolate(const TablePoint& a, const TablePoint& b,
                                             uint64_t r) noexcept {
   const int64_t la = Ln16(RowFine(a));
@@ -182,6 +207,7 @@ struct Ratio {
 
 /// The temperature of `r` on a table; colder or hotter than its ends is an
 /// error.
+// Implements: REQ-NTC-013, REQ-NTC-016
 [[nodiscard]] constexpr Result<int32_t> TableTemperature(std::span<const TablePoint> t,
                                                          uint64_t r) noexcept {
   const TablePoint& first = t[0];
@@ -201,6 +227,7 @@ struct Ratio {
 
 /// The temperature of `r` by the beta equation, 1/T = 1/T0 + ln(R/R0) / B, in
 /// Q32 per kelvin.
+// Implements: REQ-NTC-014, REQ-NTC-017
 [[nodiscard]] constexpr Result<int32_t> BetaTemperature(const Curve& c, uint64_t r) noexcept {
   const int64_t x = static_cast<int64_t>(Ln16(r)) -
                     static_cast<int64_t>(Ln16(static_cast<uint64_t>(c.r0_ohm) * kFineScale));
@@ -228,6 +255,7 @@ inline constexpr int64_t kQ16 = 65'536;
 
 /// The temperature of `r` by Steinhart-Hart, 1/T = A + B ln R + C (ln R)^3,
 /// with R in ohms.
+// Implements: REQ-NTC-015, REQ-NTC-017
 [[nodiscard]] constexpr Result<int32_t> ShTemperature(const Curve& c, uint64_t r) noexcept {
   const uint64_t bounded = (r > kShMaxFine) ? kShMaxFine : r;
   const int64_t x = static_cast<int64_t>(Ln16(bounded)) - static_cast<int64_t>(Ln16(kFineScale));
@@ -246,6 +274,7 @@ inline constexpr int64_t kQ16 = 65'536;
 }
 
 /// The temperature of `r` (fine ohms) on the curve, before window and offset.
+// Implements: REQ-NTC-017
 [[nodiscard]] constexpr Result<int32_t> CurveTemperature(const Curve& c, uint64_t r) noexcept {
   if (r == 0U) {
     return Result<int32_t>::Failure(Error::AboveRange);
@@ -343,6 +372,7 @@ inline constexpr int64_t kQ16 = 65'536;
  * @param t_mc The temperature from the curve, before the window and the offset.
  * @return The bound, saturated at the largest `uint32_t`.
  */
+// Implements: REQ-NTC-029
 [[nodiscard]] constexpr uint32_t Uncertainty(const Config& config, uint32_t code, uint64_t r,
                                              int32_t t_mc) noexcept {
   const uint64_t up = NeighbourTerm(config, code + 1U, t_mc);
@@ -372,6 +402,7 @@ inline constexpr int64_t kQ16 = 65'536;
 
 /// The resistance for a code in ohms, or the code's fault, or `BelowRange` when
 /// it does not fit 32 bits.
+// Implements: REQ-NTC-011, REQ-NTC-017
 [[nodiscard]] constexpr Result<uint32_t> ResistanceOfCode(const Config& config,
                                                           uint32_t code) noexcept {
   const Result<uint64_t> fine = FineOfCode(config, code);
@@ -386,6 +417,7 @@ inline constexpr int64_t kQ16 = 65'536;
 }
 
 /// The conversion of a mean code of an already validated configuration.
+// Implements: REQ-NTC-016, REQ-NTC-017, REQ-NTC-028
 [[nodiscard]] constexpr Result<Reading> ConvertCode(const Config& config, uint32_t code) noexcept {
   const Result<uint64_t> fine = FineOfCode(config, code);
   if (!fine) {

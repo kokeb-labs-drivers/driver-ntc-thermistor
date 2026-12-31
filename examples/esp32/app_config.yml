@@ -20,9 +20,23 @@ apps:
     featured: true
     hardware_required: true
     features:
-      - "ESP-IDF one-shot ADC port (raw count) with the optional bias and delay hooks"
+      - "ESP-IDF one-shot ADC port (calibrated millivolts) with the optional bias and delay hooks"
       - "Config from Kconfig (menuconfig) through ntc_thermistor_kconfig.hpp, the part chosen as data"
       - "Every Result checked and the error logged by name"
+
+  ntc_thermistor_bench_test:
+    description: "The bench test of docs/bench-rig.md: one PASS, FAIL or SKIP line per requirement"
+    source_file: "ntc_thermistor_bench_test.cpp"
+    category: "test"
+    idf_versions: ["release/v5.5"]
+    build_types: ["Release"]
+    ci_enabled: true
+    featured: false
+    hardware_required: true
+    features:
+      - "Starts, readings, faults, a known resistor and known temperatures, guided over the serial console"
+      - "Each result line names its requirement, so the serial log is the evidence"
+      - "The same steps run on the host against a model of the rig (ntc_thermistor_bench_test_check)"
 
 build_config:
   build_types:

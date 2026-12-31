@@ -26,7 +26,7 @@ get_filename_component(ntc_thermistor_component "${ntc_thermistor_component}" NA
 idf_component_register(
     SRCS "${APP_SOURCE_FILE}" "ntc_thermistor_cxx20_check.cpp"
     INCLUDE_DIRS "."
-    REQUIRES driver esp_adc esp_rom freertos log ${ntc_thermistor_component}
+    REQUIRES driver esp_adc esp_app_format esp_driver_gpio esp_rom esp_timer freertos heap log ${ntc_thermistor_component}
 )
 
 target_compile_features(${COMPONENT_LIB} PRIVATE cxx_std_20)

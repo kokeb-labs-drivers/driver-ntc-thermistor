@@ -18,15 +18,12 @@ constexpr const char* kTag = "ntc_thermistor_example";
 }
 
 extern "C" void app_main(void) {
-  ntc_thermistor::Config config = ntc_thermistor::KconfigDefaults();
-  Esp32NtcThermistorPins pins;
-  pins.bitwidth = static_cast<adc_bitwidth_t>(config.adc_bits); // the port and the driver agree
-  static Esp32NtcThermistorPort port(pins);
-  // The ESP32 ADC is not ratiometric: say what the divider is powered from and
-  // what full scale the chosen attenuation gives (see
-  // esp32_ntc_thermistor_port.hpp). Adjust both for your board.
-  config.divider_supply_mv = 3300;
-  config.adc_vref_mv = 3100;
+  // The port returns calibrated millivolts, not a share of the supply, so the supply is declared
+  // here: replace it with the voltage you measure across the divider.
+  constexpr uint32_t kDividerSupplyMv = 3300;
+  const ntc_thermistor::Config config =
+      Esp32NtcThermistorPort::Describe(ntc_thermistor::KconfigDefaults(), kDividerSupplyMv);
+  static Esp32NtcThermistorPort port;
   static ntc_thermistor::NtcThermistor<Esp32NtcThermistorPort> sensor(port, config); // no I/O
 
   ESP_LOGI(kTag, "NTC thermistor driver %s", ntc_thermistor::GetDriverVersion());

@@ -8,8 +8,8 @@ it should sit between the rails, move slowly with temperature, and be about `Rs 
 | `InvalidArgument` | The configuration is not valid | Call `Validate(config)` and look at each field against [Configuration](configuration.md): is there a curve? a window for a beta or Steinhart-Hart curve? a wait over 1 000 000 us? both voltages or neither? a delay without `DelayUs()`? |
 | `NotInitialized` | A read before `EnsureInitialized()` succeeded | Call it first and check its result |
 | `Bus` | `ReadRaw()` or `SetBias()` returned `false` | The ADC unit, the channel and the pin in your port; the bias GPIO |
-| `OpenCircuit` | The node is at the open rail | A cut wire or missing part (the node floats to the supply on a low-side divider); a divider that is not powered; a thermistor not soldered |
-| `ShortCircuit` | The node is at the short rail | A shorted part or wire; a collapsed divider supply on a low-side divider; the wrong channel; the divider side declared the wrong way round |
+| `OpenCircuit` | The node, or one sample of it, is at the open rail | A cut wire or missing part (the node floats to the supply on a low-side divider); a divider that is not powered; a thermistor not soldered; a loose contact, when averaging |
+| `ShortCircuit` | The node, or one sample of it, is at the short rail | A shorted part or wire; a collapsed divider supply on a low-side divider; the wrong channel; the divider side declared the wrong way round |
 | `BelowRange` | Colder than the curve or the window, or the resistance is beyond 32 bits | The part really is colder; the series resistor or its declared value is wrong; the window is too narrow |
 | `AboveRange` | Hotter than the curve or the window, or a resistance of zero | The part really is hotter; check the topology; a node at the rail with a margin of 0 |
 | `Unstable` | The samples differ by more than `max_spread_codes` | A floating or noisy input; the ADC's source impedance is too high for the divider (add 100 nF, lower `Rs`); a switching load on the same rail |

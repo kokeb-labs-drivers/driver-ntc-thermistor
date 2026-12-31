@@ -10,6 +10,7 @@
 
 namespace ntc_thermistor {
 
+// Implements: REQ-NTC-002
 template <AdcPort Port>
 Error NtcThermistor<Port>::check(const Config& config) noexcept {
   if (Validate(config) != Error::Ok) {
@@ -33,6 +34,7 @@ Error NtcThermistor<Port>::check(const Config& config) noexcept {
   return Error::Ok;
 }
 
+// Implements: REQ-NTC-002, REQ-NTC-025
 template <AdcPort Port>
 Result<void> NtcThermistor<Port>::EnsureInitialized() noexcept {
   if (initialized_) {
@@ -53,6 +55,7 @@ Result<void> NtcThermistor<Port>::EnsureInitialized() noexcept {
   return Result<void>::Success();
 }
 
+// Implements: REQ-NTC-038
 template <AdcPort Port>
 Result<void> NtcThermistor<Port>::SetConfig(const Config& config) noexcept {
   if (check(config) != Error::Ok) {
@@ -62,6 +65,7 @@ Result<void> NtcThermistor<Port>::SetConfig(const Config& config) noexcept {
   return Result<void>::Success();
 }
 
+// Implements: REQ-NTC-009, REQ-NTC-010, REQ-NTC-021, REQ-NTC-022, REQ-NTC-023, REQ-NTC-025
 template <AdcPort Port>
 Result<uint32_t> NtcThermistor<Port>::sampleMean(const uint32_t count) noexcept {
   if (count == 0U) {
@@ -92,9 +96,17 @@ Result<uint32_t> NtcThermistor<Port>::sampleMean(const uint32_t count) noexcept 
   if ((config_.max_spread_codes > 0U) && ((highest - lowest) > config_.max_spread_codes)) {
     return Result<uint32_t>::Failure(Error::Unstable);
   }
+  // One sample is its own mean, and ReadRawCode() returns it even at a rail.
+  if (count > 1U) {
+    const Error fault = detail::ClassifySamples(config_, lowest, highest);
+    if (fault != Error::Ok) {
+      return Result<uint32_t>::Failure(fault);
+    }
+  }
   return Result<uint32_t>::Success((sum + (count / 2U)) / count);
 }
 
+// Implements: REQ-NTC-007, REQ-NTC-008, REQ-NTC-025
 template <AdcPort Port>
 Result<uint32_t> NtcThermistor<Port>::acquireBiased(const uint32_t count) noexcept {
   if (!port_.SetBias(true)) {
@@ -115,6 +127,7 @@ Result<uint32_t> NtcThermistor<Port>::acquireBiased(const uint32_t count) noexce
   return off ? mean : Result<uint32_t>::Failure(Error::Bus);
 }
 
+// Implements: REQ-NTC-005
 template <AdcPort Port>
 Result<uint32_t> NtcThermistor<Port>::acquire(const uint32_t count) noexcept {
   if (!initialized_) {

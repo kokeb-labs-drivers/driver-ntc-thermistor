@@ -584,6 +584,9 @@ public:
   }
 };
 
+/// How often the test program called operator new so far (test_heap_calls.cpp).
+std::size_t& HeapCalls() noexcept;
+
 } // namespace ntc_thermistor_test
 
 #endif // NTC_THERMISTOR_MOCK_NTC_THERMISTOR_HPP

@@ -96,6 +96,13 @@ target_include_directories(ntc_thermistor_esp32_port_check PRIVATE ${PROJECT_SOU
   ${PROJECT_SOURCE_DIR}/examples/esp32/main)
 add_test(NAME ntc_thermistor_esp32_port_check COMMAND ntc_thermistor_esp32_port_check)
 
+# --- The bench test of the ESP32 example on the host: it passes a good rig model and fails a bad one ---
+add_executable(ntc_thermistor_bench_test_check test_main.cpp bench_test_check.cpp)
+ntc_thermistor_test_target(ntc_thermistor_bench_test_check)
+target_include_directories(ntc_thermistor_bench_test_check PRIVATE ${PROJECT_SOURCE_DIR}/examples/esp32/host_stubs
+  ${PROJECT_SOURCE_DIR}/examples/esp32/main)
+add_test(NAME ntc_thermistor_bench_test_check COMMAND ntc_thermistor_bench_test_check)
+
 # --- Fuzz targets: the corpus replays here; libFuzzer builds with NTC_THERMISTOR_BUILD_FUZZERS ---
 add_subdirectory(fuzz)
 
@@ -118,6 +125,12 @@ ntc_thermistor_test_target(ntc_thermistor_kconfig_preset)
 target_compile_definitions(ntc_thermistor_kconfig_preset PRIVATE KCONFIG_PRESET=1 CONFIG_NTC_THERMISTOR=1
   CONFIG_NTC_THERMISTOR_CURVE_TDK_NTCG163JF103FT1S=1)
 add_test(NAME ntc_thermistor_kconfig_preset COMMAND ntc_thermistor_kconfig_preset)
+
+add_executable(ntc_thermistor_kconfig_generic test_main.cpp test_kconfig.cpp)
+ntc_thermistor_test_target(ntc_thermistor_kconfig_generic)
+target_compile_definitions(ntc_thermistor_kconfig_generic PRIVATE KCONFIG_GENERIC=1 CONFIG_NTC_THERMISTOR=1
+  CONFIG_NTC_THERMISTOR_CURVE_GENERIC_B3950=1)
+add_test(NAME ntc_thermistor_kconfig_generic COMMAND ntc_thermistor_kconfig_generic)
 
 # --- The table generator (tools/ntc_table.py): its own checks, and its output through the driver -------------
 # The generated Steinhart-Hart table must pass Validate() and make Convert() follow the equation it came from.
