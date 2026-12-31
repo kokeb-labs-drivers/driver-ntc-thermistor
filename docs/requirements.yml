@@ -8,7 +8,7 @@
 #   test is looked at again. An id is never reused: a dropped entry stays, with status superseded.
 # - status: only the owner sets approved, together with approval.by and approval.date.
 # - safety: true when a failure can hand the caller a wrong temperature that looks right.
-# - tools/mutants/requirements.txt holds a code break for every entry that a linked test catches.
+# - tools/mutants/traced.txt holds a code break for every entry that a linked test catches.
 schema: kokeb.requirements/1
 component: NTC
 approval:
