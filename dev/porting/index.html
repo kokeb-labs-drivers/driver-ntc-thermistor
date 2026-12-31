@@ -1202,7 +1202,7 @@
 <h1 id="porting">Porting<a class="headerlink" href="#porting" title="Permanent link">&para;</a></h1>
 <p>Run the driver on a new MCU by writing one class: the port.</p>
 <p>The driver calls hooks on a class you derive from <code>ntc_thermistor::AdcInterface&lt;Self&gt;</code> (in
-<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/inc/ntc_thermistor_adc_interface.hpp"><code>inc/ntc_thermistor_adc_interface.hpp</code></a>). The base declares no hook; the
+<a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/inc/ntc_thermistor_adc_interface.hpp"><code>inc/ntc_thermistor_adc_interface.hpp</code></a>). The base declares no hook; the
 driver template is constrained by the <code>ntc_thermistor::AdcPort</code> concept, so a missing or misdeclared hook is a
 compile error with a message that names it.</p>
 <h2 id="what-you-implement">What you implement<a class="headerlink" href="#what-you-implement" title="Permanent link">&para;</a></h2>
@@ -1326,7 +1326,7 @@ supplies</a>):</p>
 </span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span><span class="p">}</span>
 </span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="p">};</span>
 </span></code></pre></div>
-<p>The ESP32 example, <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/examples/esp32/main/esp32_ntc_thermistor_port.hpp"><code>esp32_ntc_thermistor_port.hpp</code></a>, uses the
+<p>The ESP32 example, <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/examples/esp32/main/esp32_ntc_thermistor_port.hpp"><code>esp32_ntc_thermistor_port.hpp</code></a>, uses the
 one-shot ADC with its calibration (one code per millivolt) and an optional GPIO.</p>
 <h2 id="describing-your-part-and-your-hardware">Describing your part and your hardware<a class="headerlink" href="#describing-your-part-and-your-hardware" title="Permanent link">&para;</a></h2>
 <p>Porting also covers the documentation of a board: <a href="../hardware/">Hardware</a> has the recipe for adapting <code>hardware.yml</code>
@@ -1485,6 +1485,11 @@ and the chip card to your thermistor, and <a href="../presets/">Presets</a> how 
         }
         return (text ? text + ": table" : "Table") + ", scrolls sideways";
       }
+      function more(w) {
+        var rest = w.scrollWidth - w.clientWidth, left = Math.abs(w.scrollLeft);
+        w.classList.toggle("kb-more-left", rest > 1 && left > 1);
+        w.classList.toggle("kb-more-right", rest > 1 && left < rest - 1);
+      }
       function scrollable() {
         var wraps = document.querySelectorAll(".md-typeset__scrollwrap");
         for (var i = 0; i < wraps.length; i++) {
@@ -1498,6 +1503,7 @@ and the chip card to your thermistor, and <a href="../presets/">Presets</a> how 
             w.removeAttribute("role");
             w.removeAttribute("aria-label");
           }
+          more(w);
         }
       }
       var timer = 0;
@@ -1505,6 +1511,10 @@ and the chip card to your thermistor, and <a href="../presets/">Presets</a> how 
       scrollable();
       window.addEventListener("resize", later);
       window.addEventListener("load", later);
+      document.addEventListener("scroll", function (e) {
+        var w = e.target;
+        if (w.classList && w.classList.contains("md-typeset__scrollwrap")) { more(w); }
+      }, {capture: true, passive: true});
       if (window.MutationObserver) {
         new MutationObserver(later).observe(document.body, {childList: true, subtree: true});
       }

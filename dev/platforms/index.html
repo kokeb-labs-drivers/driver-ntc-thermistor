@@ -1070,15 +1070,15 @@ optional pieces around it, and only <code>examples/&lt;platform&gt;/</code> hold
 <tbody>
 <tr>
 <td>Host (Linux, macOS, Windows)</td>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/examples/host/host_ntc_thermistor_port.hpp"><code>examples/host/host_ntc_thermistor_port.hpp</code></a> (simulated divider)</td>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/examples/host/README.md"><code>examples/host/</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/examples/host/host_ntc_thermistor_port.hpp"><code>examples/host/host_ntc_thermistor_port.hpp</code></a> (simulated divider)</td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/examples/host/README.md"><code>examples/host/</code></a></td>
 <td>Plain CMake</td>
 <td>yes, run as a test</td>
 </tr>
 <tr>
 <td>ESP32 (ESP-IDF)</td>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/examples/esp32/main/esp32_ntc_thermistor_port.hpp"><code>examples/esp32/main/esp32_ntc_thermistor_port.hpp</code></a></td>
-<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/examples/esp32/README.md"><code>examples/esp32/</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/examples/esp32/main/esp32_ntc_thermistor_port.hpp"><code>examples/esp32/main/esp32_ntc_thermistor_port.hpp</code></a></td>
+<td><a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/examples/esp32/README.md"><code>examples/esp32/</code></a></td>
 <td>Root <code>CMakeLists.txt</code> under <code>ESP_PLATFORM</code> (component)</td>
 <td>yes</td>
 </tr>
@@ -1097,7 +1097,7 @@ repository as a component (a repository scaffolded without the ESP32 platform ad
 template when it needs it). Zephyr modules, Arduino library manifests and PlatformIO manifests are added only when a
 product needs them, and an example is added only together with a CI job that builds it.</p>
 <h2 id="add-a-platform">Add a platform<a class="headerlink" href="#add-a-platform" title="Permanent link">&para;</a></h2>
-<p>The <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/.claude/skills/add-port/SKILL.md"><code>add-port</code> skill</a> has
+<p>The <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/.claude/skills/add-port/SKILL.md"><code>add-port</code> skill</a> has
 the details per MCU. In short:</p>
 <ol>
 <li>Create <code>examples/&lt;platform&gt;/</code> with the port (<code>&lt;platform&gt;_ntc_thermistor_port.hpp</code>), a small example program and a
@@ -1261,6 +1261,11 @@ the details per MCU. In short:</p>
         }
         return (text ? text + ": table" : "Table") + ", scrolls sideways";
       }
+      function more(w) {
+        var rest = w.scrollWidth - w.clientWidth, left = Math.abs(w.scrollLeft);
+        w.classList.toggle("kb-more-left", rest > 1 && left > 1);
+        w.classList.toggle("kb-more-right", rest > 1 && left < rest - 1);
+      }
       function scrollable() {
         var wraps = document.querySelectorAll(".md-typeset__scrollwrap");
         for (var i = 0; i < wraps.length; i++) {
@@ -1274,6 +1279,7 @@ the details per MCU. In short:</p>
             w.removeAttribute("role");
             w.removeAttribute("aria-label");
           }
+          more(w);
         }
       }
       var timer = 0;
@@ -1281,6 +1287,10 @@ the details per MCU. In short:</p>
       scrollable();
       window.addEventListener("resize", later);
       window.addEventListener("load", later);
+      document.addEventListener("scroll", function (e) {
+        var w = e.target;
+        if (w.classList && w.classList.contains("md-typeset__scrollwrap")) { more(w); }
+      }, {capture: true, passive: true});
       if (window.MutationObserver) {
         new MutationObserver(later).observe(document.body, {childList: true, subtree: true});
       }

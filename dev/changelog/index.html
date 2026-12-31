@@ -1135,7 +1135,7 @@ affected API.</p>
 <ul>
 <li>Requirements traceability (report only): <code>docs/requirements.yml</code> lists 50 requirements, each test names the ones it
   verifies, and <code>docs/verification.md</code> and the promises of the contract page are generated from both.
-  <code>tools/mutants/requirements.txt</code> holds a code break per requirement that a linked test catches.</li>
+  <code>tools/mutants/traced.txt</code> holds a code break per requirement that a linked test catches.</li>
 <li>A bench test for a real thermistor (<code>ntc_thermistor_bench_test</code> for the ESP32-C6, <code>docs/bench-rig.md</code>): guided steps
   and one PASS, FAIL or SKIP line per requirement. It is tested on the host against a model of the rig and not yet run on
   hardware.</li>
@@ -1326,6 +1326,11 @@ affected API.</p>
         }
         return (text ? text + ": table" : "Table") + ", scrolls sideways";
       }
+      function more(w) {
+        var rest = w.scrollWidth - w.clientWidth, left = Math.abs(w.scrollLeft);
+        w.classList.toggle("kb-more-left", rest > 1 && left > 1);
+        w.classList.toggle("kb-more-right", rest > 1 && left < rest - 1);
+      }
       function scrollable() {
         var wraps = document.querySelectorAll(".md-typeset__scrollwrap");
         for (var i = 0; i < wraps.length; i++) {
@@ -1339,6 +1344,7 @@ affected API.</p>
             w.removeAttribute("role");
             w.removeAttribute("aria-label");
           }
+          more(w);
         }
       }
       var timer = 0;
@@ -1346,6 +1352,10 @@ affected API.</p>
       scrollable();
       window.addEventListener("resize", later);
       window.addEventListener("load", later);
+      document.addEventListener("scroll", function (e) {
+        var w = e.target;
+        if (w.classList && w.classList.contains("md-typeset__scrollwrap")) { more(w); }
+      }, {capture: true, passive: true});
       if (window.MutationObserver) {
         new MutationObserver(later).observe(document.body, {childList: true, subtree: true});
       }

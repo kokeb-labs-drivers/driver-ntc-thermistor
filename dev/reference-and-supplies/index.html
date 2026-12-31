@@ -1215,7 +1215,7 @@ ratiometric divider.</p>
 <p>Some ADCs (for example a microcontroller ADC with attenuation) have a full scale that depends on a setting and a
 transfer curve that is not exactly straight. The driver takes a code and a full scale in millivolts: it does not
 calibrate. Either calibrate in the port (return a code scaled to the full scale), or declare the effective full scale
-from a measurement of your board. The <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/66a8bc92b3caaacbf14e2a2ed684483868e9d717/examples/esp32/README.md">ESP32 example</a> does the first: one code is one
+from a measurement of your board. The <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/de297a932f6668951f9fda4064dbda0acc6daf99/examples/esp32/README.md">ESP32 example</a> does the first: one code is one
 calibrated millivolt.</p>
 <p>The error that is left is not in <code>uncertainty_mc</code>, and the fault margins must cover it. For the ESP32-C6 it is ±40 mV,
 about ±1.1 °C at 25 °C with a 10 kOhm divider on 3.3 V and B 3950.</p>
@@ -1378,6 +1378,11 @@ apart. Measure the supply on a second channel if that matters.</p>
         }
         return (text ? text + ": table" : "Table") + ", scrolls sideways";
       }
+      function more(w) {
+        var rest = w.scrollWidth - w.clientWidth, left = Math.abs(w.scrollLeft);
+        w.classList.toggle("kb-more-left", rest > 1 && left > 1);
+        w.classList.toggle("kb-more-right", rest > 1 && left < rest - 1);
+      }
       function scrollable() {
         var wraps = document.querySelectorAll(".md-typeset__scrollwrap");
         for (var i = 0; i < wraps.length; i++) {
@@ -1391,6 +1396,7 @@ apart. Measure the supply on a second channel if that matters.</p>
             w.removeAttribute("role");
             w.removeAttribute("aria-label");
           }
+          more(w);
         }
       }
       var timer = 0;
@@ -1398,6 +1404,10 @@ apart. Measure the supply on a second channel if that matters.</p>
       scrollable();
       window.addEventListener("resize", later);
       window.addEventListener("load", later);
+      document.addEventListener("scroll", function (e) {
+        var w = e.target;
+        if (w.classList && w.classList.contains("md-typeset__scrollwrap")) { more(w); }
+      }, {capture: true, passive: true});
       if (window.MutationObserver) {
         new MutationObserver(later).observe(document.body, {childList: true, subtree: true});
       }
