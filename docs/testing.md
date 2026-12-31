@@ -21,6 +21,7 @@ ctest --test-dir build --output-on-failure
 | [`tests/test_bias.cpp`](../tests/test_bias.cpp) | The order of port calls and the divider off on every path |
 | [`tests/test_errors.cpp`](../tests/test_errors.cpp) | Every error value the driver can return is returned by a real call; `ToString`, `Result`, version |
 | [`tests/test_kconfig.cpp`](../tests/test_kconfig.cpp) | The menuconfig defaults, the curve choices |
+| [`tests/test_documented.cpp`](../tests/test_documented.cpp) | Documented figures and limits: defaults, range ends, register tables |
 | [`tests/mock_ntc_thermistor.hpp`](../tests/mock_ntc_thermistor.hpp) | The model and the mock ports |
 | [`tests/compile_fail/`](../tests/compile_fail) | Ports and configurations that must not compile |
 | [`tests/check_install.cmake`](../tests/check_install.cmake) | `find_package(ntc_thermistor)` from an installed package |
