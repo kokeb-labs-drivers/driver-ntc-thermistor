@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="581" height="579" viewBox="0 0 581 579" role="img" aria-labelledby="one-call-through-the-layers-title one-call-through-the-layers-desc" font-family="Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="one-call-through-the-layers-title">One reading through the layers</title>
+<desc id="one-call-through-the-layers-desc">One call through the layers: your code calls Read(), the core powers the divider, asks your port for ADC conversions, powers it down again and returns the temperature to your code.</desc>
+<defs><marker id="one-call-through-the-layers-arrow-rail" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7C8798"/></marker></defs>
+<rect x="0.5" y="0.5" width="580" height="578" rx="16" fill="#FFFFFF" stroke="#E2E7EE"/>
+<text x="32" y="54.8" font-size="26" font-weight="700" fill="#0E1726">One reading through the layers</text>
+<rect x="32" y="70.8" width="517" height="1" fill="#E2E7EE"/>
+<path d="M104.8 144.8 L104.8 582.8" fill="none" stroke="#738093" stroke-width="1.2" stroke-dasharray="5 5"/>
+<path d="M290.5 144.8 L290.5 582.8" fill="none" stroke="#738093" stroke-width="1.2" stroke-dasharray="5 5"/>
+<path d="M476.2 144.8 L476.2 582.8" fill="none" stroke="#738093" stroke-width="1.2" stroke-dasharray="5 5"/>
+<path d="M108.8 180.8 L286.5 180.8" fill="none" stroke="#7C8798" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#one-call-through-the-layers-arrow-rail)"/>
+<path d="M294.5 224.8 L472.2 224.8" fill="none" stroke="#7C8798" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#one-call-through-the-layers-arrow-rail)"/>
+<path d="M294.5 320.8 L472.2 320.8" fill="none" stroke="#7C8798" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#one-call-through-the-layers-arrow-rail)"/>
+<path d="M472.2 364.8 L294.5 364.8" fill="none" stroke="#7C8798" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#one-call-through-the-layers-arrow-rail)"/>
+<path d="M294.5 460.8 L472.2 460.8" fill="none" stroke="#7C8798" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#one-call-through-the-layers-arrow-rail)"/>
+<path d="M294.5 496.8 L316.5 496.8 Q324.5 496.8 324.5 504.8 L324.5 504.8 Q324.5 512.8 316.5 512.8 L294.5 512.8" fill="none" stroke="#7C8798" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#one-call-through-the-layers-arrow-rail)"/>
+<path d="M286.5 548.8 L108.8 548.8" fill="none" stroke="#7C8798" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#one-call-through-the-layers-arrow-rail)"/>
+<rect x="39.8" y="88.8" width="130" height="52" rx="10" fill="#FDF0FF" stroke="#A21CAF" stroke-width="1.4"/>
+<rect x="39.8" y="96.8" width="4" height="36" rx="2" fill="#A21CAF"/>
+<rect x="185.8" y="88.8" width="209.5" height="52" rx="10" fill="#EAF7EF" stroke="#15803D" stroke-width="1.4"/>
+<rect x="185.8" y="96.8" width="4" height="36" rx="2" fill="#15803D"/>
+<rect x="411.2" y="88.8" width="130" height="52" rx="10" fill="#E6F6F4" stroke="#0B7A72" stroke-width="1.4"/>
+<rect x="411.2" y="96.8" width="4" height="36" rx="2" fill="#0B7A72"/>
+<rect x="220.5" y="252.8" width="325.7" height="41" rx="10" fill="#FFF5E3" stroke="#F1CF93" stroke-width="1"/>
+<rect x="220.5" y="392.8" width="325.7" height="41" rx="10" fill="#FFF5E3" stroke="#F1CF93" stroke-width="1"/>
+<text x="107.8" y="119.3" font-size="15" font-weight="700" text-anchor="middle" fill="#86198F">Your code</text>
+<text x="293.5" y="119.3" font-size="15" font-weight="700" text-anchor="middle" fill="#14532D">NtcThermistor&lt;Port&gt;</text>
+<text x="479.2" y="119.3" font-size="15" font-weight="700" text-anchor="middle" fill="#0B5F59">Your port</text>
+<rect x="171.5" y="156.8" width="52.2" height="20" rx="10" fill="#FFFFFF"/>
+<text x="197.6" y="171.1" font-size="12" font-weight="500" text-anchor="middle" fill="#566070">Read()</text>
+<rect x="337.7" y="200.8" width="91.4" height="20" rx="10" fill="#FFFFFF"/>
+<text x="383.4" y="215.1" font-size="12" font-weight="500" text-anchor="middle" fill="#566070">SetBias(true)</text>
+<text x="234.5" y="277.9" font-size="13" fill="#8A3C0B">only when the port drives a bias pin</text>
+<rect x="301.4" y="296.8" width="164" height="20" rx="10" fill="#FFFFFF"/>
+<text x="383.4" y="311.1" font-size="12" font-weight="500" text-anchor="middle" fill="#566070">ReadRaw(channel, code)</text>
+<rect x="335" y="340.8" width="96.8" height="20" rx="10" fill="#FFFFFF"/>
+<text x="383.4" y="355.1" font-size="12" font-weight="500" text-anchor="middle" fill="#566070">true, the code</text>
+<text x="234.5" y="417.9" font-size="13" fill="#8A3C0B">repeated for each sample</text>
+<rect x="335.1" y="436.8" width="96.6" height="20" rx="10" fill="#FFFFFF"/>
+<text x="383.4" y="451.1" font-size="12" font-weight="500" text-anchor="middle" fill="#566070">SetBias(false)</text>
+<rect x="328.5" y="494.8" width="198.4" height="20" rx="10" fill="#FFFFFF"/>
+<text x="427.7" y="509.1" font-size="12" font-weight="500" text-anchor="middle" fill="#566070">mean, resistance, temperature</text>
+<rect x="125.5" y="524.8" width="144.3" height="20" rx="10" fill="#FFFFFF"/>
+<text x="197.6" y="539.1" font-size="12" font-weight="500" text-anchor="middle" fill="#566070">Result&lt;Reading&gt;{Ok}</text>
+</svg>

@@ -1,0 +1,526 @@
+---
+# What this driver promises, one testable statement per entry. Written by hand; everything else is generated from it:
+# docs/verification.md and the promises of docs/contract.md (ci-tools tools/traceability, docs/testing.md).
+#
+# - Tests carry the ids: // Verifies: REQ-NTC-014 above a TEST_CASE; safety requirements also need
+#   // Implements: REQ-NTC-014 in inc/ or src/.
+# - When the meaning of an entry changes, raise its version. Every tag must then name it (REQ-NTC-014@2), so each
+#   test is looked at again. An id is never reused: a dropped entry stays, with status superseded.
+# - status: only the owner sets approved, together with approval.by and approval.date.
+# - safety: true when a failure can hand the caller a wrong temperature that looks right.
+# - tools/mutants/requirements.txt holds a code break for every entry that a linked test catches.
+schema: kokeb.requirements/1
+component: NTC
+approval:
+  by: null
+  date: null
+
+requirements:
+  # --- Start ---
+  - id: REQ-NTC-001
+    version: 1
+    topic: Start
+    text: The constructor is `noexcept`, stores the configuration, makes no port call and cannot fail.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: false
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-002
+    version: 1
+    topic: Start
+    text: >-
+      `EnsureInitialized()` first checks the configuration and that the port has the hooks it needs. If not, it
+      returns `InvalidArgument` with no port call.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: true
+    failure: A wrong scale, curve or skipped wait is used, and the temperature looks plausible.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-003
+    version: 1
+    topic: Start
+    text: >-
+      `EnsureInitialized()` brings the ADC up, then switches the divider off when the port has `SetBias()`, in
+      that order.
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-004
+    version: 1
+    topic: Start
+    text: After a successful start, `EnsureInitialized()` returns `Ok` with no port call.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: false
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-005
+    version: 1
+    topic: Start
+    text: >-
+      Before a successful start every read returns `NotInitialized` with no port call. No call starts the driver
+      as a side effect.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: true
+    failure: A temperature is taken from an ADC that was never set up, or with an unchecked configuration.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-006
+    version: 1
+    topic: Start
+    text: >-
+      A failed ADC bring-up or switch-off leaves the driver uninitialised. The next `EnsureInitialized()` starts
+      again from the beginning.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: false
+    verify: [test]
+    status: proposed
+
+  # --- Reading ---
+  - id: REQ-NTC-007
+    version: 1
+    topic: Reading
+    text: >-
+      With `SetBias()` a read switches the divider on, waits at least `settle_us`, converts, then switches it
+      off, in that order.
+    source: Design decision
+    safety: true
+    failure: A node that has not settled is used as a temperature.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-008
+    version: 1
+    topic: Reading
+    text: >-
+      The last bias call of every read is a switch-off, whatever the read returns. After a failed switch-on no
+      conversion is made.
+    source: Design decision
+    safety: true
+    failure: The divider stays powered and heats the thermistor, so later temperatures are too high.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-009
+    version: 1
+    topic: Reading
+    text: >-
+      A read in which no conversion fails and no code is out of scale makes exactly `sample_count` conversions,
+      all on `adc_channel`, with a wait of `sample_delay_us` between two of them. It stops at the first that
+      fails or is out of scale. Nothing is retried.
+    source: Design decision
+    safety: true
+    failure: Another channel, or fewer samples than configured, is used as the temperature.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-010
+    version: 1
+    topic: Reading
+    text: The code of a reading is the mean of its samples, rounded to the nearest code, a half up.
+    source: Design decision
+    safety: true
+    failure: The temperature is wrong and looks right.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-011
+    version: 1
+    topic: Reading
+    text: >-
+      The resistance is the one the divider equation gives for the code, `Rs r / (1 - r)` with the thermistor on
+      the low side and `Rs (1 - r) / r` on the high side, rounded to an ohm.
+    source: Voltage divider, V = Vs Rn / (Rs + Rn) (Conversion page)
+    safety: true
+    failure: The temperature is wrong and looks right.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-012
+    version: 1
+    topic: Reading
+    text: >-
+      With `adc_vref_mv` and `divider_supply_mv` set, `r` is `code / 2^adc_bits` times reference over supply.
+      With both 0 it is `code / 2^adc_bits`.
+    source: Voltage divider, V = Vs Rn / (Rs + Rn) (Conversion page)
+    safety: true
+    failure: The temperature is wrong and looks right.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-013
+    version: 1
+    topic: Reading
+    text: >-
+      In table mode a row's resistance gives the row's temperature exactly, and a resistance between two rows is
+      interpolated linearly in ln R.
+    source: Design decision (Conversion page, Table mode)
+    safety: true
+    failure: The temperature is wrong and looks right.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-014
+    version: 1
+    topic: Reading
+    text: >-
+      In beta mode the temperature follows `1/T = 1/T0 + ln(R / R0) / B` within 5 mK from -40 to +150 degrees
+      Celsius, for B from 3100 to 4250.
+    source: Beta equation (Conversion page, Beta mode); limit from the integer arithmetic, checked by the test
+    safety: true
+    failure: The temperature is wrong and looks right.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-015
+    version: 1
+    topic: Reading
+    text: >-
+      In Steinhart-Hart mode the temperature follows `1/T = A + B ln R + C (ln R)^3` within 5 mK from -40 to
+      +150 degrees Celsius, for the documented coefficients.
+    source: >-
+      Steinhart-Hart equation (Conversion page, Steinhart-Hart mode); limit from the integer arithmetic, checked
+      by the test
+    safety: true
+    failure: The temperature is wrong and looks right.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-016
+    version: 1
+    topic: Reading
+    text: >-
+      Nothing is extrapolated or clamped. Colder than the table or the window is `BelowRange`, hotter is
+      `AboveRange`. The ends belong to the range.
+    source: Design decision
+    safety: true
+    failure: A temperature the part was never specified for looks valid.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-017
+    version: 1
+    topic: Reading
+    text: >-
+      A resistance that does not fit 32 bits is `BelowRange`. The temperature of zero ohms, or of a resistance for
+      which the equation gives no positive `1/T`, is `AboveRange`.
+    source: Design decision
+    safety: true
+    failure: A wrapped number is used as a temperature.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-018
+    version: 1
+    topic: Reading
+    text: >-
+      A code within `open_margin_codes` of the open rail is `OpenCircuit`: the high rail with the thermistor on
+      the low side, the low rail otherwise.
+    source: Voltage divider, V = Vs Rn / (Rs + Rn) (Conversion page); design decision (margin)
+    safety: true
+    failure: A broken or missing thermistor reads as very cold.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-019
+    version: 1
+    topic: Reading
+    text: >-
+      A code within `short_margin_codes` of the short rail is `ShortCircuit`: the low rail with the thermistor
+      on the low side, the high rail otherwise.
+    source: Voltage divider, V = Vs Rn / (Rs + Rn) (Conversion page); design decision (margin)
+    safety: true
+    failure: A shorted thermistor reads as very hot.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-020
+    version: 1
+    topic: Reading
+    text: >-
+      With a reference above the divider's supply, the high rail is the highest code the supply can produce, not
+      the converter's top code.
+    source: Voltage divider, V = Vs Rn / (Rs + Rn) (Conversion page)
+    safety: true
+    failure: A broken or shorted thermistor reads as a temperature.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-021
+    version: 1
+    topic: Reading
+    text: >-
+      With more than one sample, a single sample at a rail makes the reading that fault, `OpenCircuit` when both
+      rails were seen. It is never averaged.
+    source: Design decision
+    safety: true
+    failure: A loose contact is averaged into a plausible temperature.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-022
+    version: 1
+    topic: Reading
+    text: A sample at or above 2^`adc_bits` is `CodeOutOfScale`.
+    source: Design decision
+    safety: true
+    failure: The port and the configuration disagree on the ADC's width, and every temperature is wrong.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-023
+    version: 1
+    topic: Reading
+    text: Samples that differ by more than `max_spread_codes` are `Unstable`. With 0 the spread is not checked.
+    source: Design decision
+    safety: true
+    failure: A disturbed or floating node is averaged into a temperature.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-024
+    version: 1
+    topic: Reading
+    text: >-
+      When more than one error applies, the first of these is returned: a failed switch-on; a failed conversion
+      or a code out of scale, at that conversion; `Unstable`; a rail among several samples; a failed switch-off;
+      the fault or the range of the mean.
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-025
+    version: 1
+    topic: Reading
+    text: >-
+      A failed ADC bring-up, conversion or bias write is returned as `Bus`, unless an earlier error of the same
+      read is returned.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: true
+    failure: A failed conversion is used as a temperature.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-026
+    version: 1
+    topic: Reading
+    text: A failed call returns the value zero, never a partial or an earlier reading.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: true
+    failure: A caller that ignores the error uses a partial or old value as a temperature.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-027
+    version: 1
+    topic: Reading
+    text: A failed read does not uninitialise the driver. The next read can succeed.
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-028
+    version: 1
+    topic: Reading
+    text: "`offset_mc` is added to the temperature after the range check. The sum saturates."
+    source: Design decision
+    safety: true
+    failure: The correction is lost or applied twice, or it moves the range check.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-029
+    version: 1
+    topic: Reading
+    text: >-
+      `uncertainty_mc` is the linear sum of the declared tolerances of R, the series resistor and B,
+      `curve_error_mc` and one ADC code, at least 1. It saturates. A tolerance of 0 adds nothing.
+    source: Design decision (Conversion page, Window, offset, bound)
+    safety: true
+    failure: The caller trusts a temperature more than its declared tolerances allow.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-030
+    version: 1
+    topic: Reading
+    text: "`Read()` returns the temperature, the resistance, the mean code and the bound of the same samples."
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-031
+    version: 1
+    topic: Reading
+    text: "`ReadResistance()` samples and checks the node as `Read()` does, but applies no curve and no window."
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-032
+    version: 1
+    topic: Reading
+    text: >-
+      `ReadRawCode()` makes one conversion in the same bias sequence and returns its code, also one at a rail.
+      Its only errors are `NotInitialized`, `Bus` and `CodeOutOfScale`.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: false
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-033
+    version: 1
+    topic: Reading
+    text: >-
+      `GetLastCode()` returns the last code the port gave in any read, also one out of scale, and 0 before the
+      first. A failed conversion leaves it as it was. It makes no port call.
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: proposed
+
+  # --- Configuration ---
+  - id: REQ-NTC-034
+    version: 1
+    topic: Configuration
+    text: "`Validate()` accepts every field at its documented limits and returns `InvalidArgument` beyond them."
+    source: Design decision (Configuration page)
+    safety: true
+    failure: A configuration outside the arithmetic's limits gives a wrong temperature.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-035
+    version: 1
+    topic: Configuration
+    text: >-
+      A configuration describes one curve: a table, Steinhart-Hart coefficients, or R0 and B. No curve,
+      coefficients together with another curve, or an equation without a window is `InvalidArgument`. With a
+      table, R0 and B do not change the result.
+    source: Design decision (Configuration page)
+    safety: true
+    failure: The wrong curve is used, or an equation is trusted where the part is not specified.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-036
+    version: 1
+    topic: Configuration
+    text: >-
+      A table has 2 to 256 rows, its resistance strictly falling and its temperature strictly rising. Any other
+      table is `InvalidArgument`.
+    source: Design decision (Configuration page)
+    safety: true
+    failure: The search finds the wrong rows, and the temperature is wrong.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-037
+    version: 1
+    topic: Configuration
+    text: A constant configuration can be checked at compile time, and an invalid one then does not compile.
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-038
+    version: 1
+    topic: Configuration
+    text: >-
+      `SetConfig()` makes no port call. A valid configuration is used by the next read. An invalid one returns
+      `InvalidArgument` and the old one stays.
+    source: Design decision
+    safety: true
+    failure: A refused configuration is used, or an accepted one is not.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-039
+    version: 1
+    topic: Configuration
+    text: "`KconfigDefaults()` returns the values set in menuconfig, and `Config{}` without Kconfig."
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-040
+    version: 1
+    topic: Configuration
+    text: "`Config{}` holds the defaults of the Configuration page and names no part, so it is refused."
+    source: Design decision (Configuration page)
+    safety: false
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-041
+    version: 1
+    topic: Configuration
+    text: >-
+      The TDK preset holds R25, B25/85, their tolerances and the temperature range of the vendor's datasheet,
+      and its rows give that B within the datasheet's 1 %. The generic preset is 10 kOhm, B 3950.
+    source: "TDK NTCG163JF103FT1S datasheet Rev.3, p. 1 (it prints no table: the rows themselves are unverified)"
+    safety: true
+    failure: Every temperature of that part is wrong and looks right.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-042
+    version: 1
+    topic: Configuration
+    text: >-
+      `Convert()` and `ConvertResistance()` check the configuration, then give for a code what `Read()` and
+      `ReadResistance()` give for that mean. They keep no state.
+    source: Design decision
+    safety: false
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-043
+    version: 1
+    topic: Configuration
+    text: >-
+      `ToMilliKelvin()` adds 273.15 K, `ToMilliFahrenheit()` converts and rounds, and both saturate.
+      `SelfHeatingMicrowatts()` returns `Vs^2 Rn / (Rs + Rn)^2`, or 0 when the supply is not declared.
+    source: Unit definitions; dissipated power, P = Vs^2 Rn / (Rs + Rn)^2 (Hardware page)
+    safety: false
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-044
+    version: 1
+    topic: Configuration
+    text: >-
+      A table made by `tools/ntc_table.py` from Steinhart-Hart coefficients passes `Validate()`, and `Convert()`
+      on it follows the equation within 0.06 K, for the documented 5 degree table.
+    source: Design decision (Conversion page, Making a table)
+    safety: false
+    verify: [test]
+    status: proposed
+
+  # --- Port and build ---
+  - id: REQ-NTC-045
+    version: 1
+    topic: Port and build
+    text: >-
+      A port that lacks a required hook, or has a hook with another signature or without `noexcept`, does not
+      compile.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: false
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-046
+    version: 1
+    topic: Port and build
+    text: The driver uses no heap, exceptions or RTTI, and its constructor and member functions are `noexcept`.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: false
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-047
+    version: 1
+    topic: Port and build
+    text: >-
+      No accepted configuration and no code makes the integer arithmetic overflow. A sum or product that does
+      not fit saturates.
+    source: Design decision
+    safety: true
+    failure: A wrapped number is used as a temperature or as its bound.
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-048
+    version: 1
+    topic: Port and build
+    text: >-
+      Each chip-specific error is returned by some call, and `Timeout`, `DeviceIdMismatch`, `Crc`, `Busy`,
+      `DeviceFault` and `Unsupported` never are.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: false
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-049
+    version: 1
+    topic: Port and build
+    text: The version getters return the version of the build system.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: false
+    verify: [test]
+    status: proposed
+  - id: REQ-NTC-050
+    version: 1
+    topic: Port and build
+    text: >-
+      `ToString()` returns each error's own name, and "Unknown" for a value that is no error.
+    source: Design decision (Kokeb Labs driver standard)
+    safety: false
+    verify: [test]
+    status: proposed

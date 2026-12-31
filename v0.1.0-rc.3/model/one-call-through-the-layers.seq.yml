@@ -1,0 +1,34 @@
+---
+# Model of the figure 'one-call-through-the-layers'. Edit this file; `kokeb-docs figures` draws it. Never edit the SVGs.
+# Drawn from src/ntc_thermistor.ipp: Read(), acquire(), acquireBiased() and sampleMean(), with a bias pin.
+kind: seq
+id: one-call-through-the-layers
+title: "One reading through the layers"
+alt: >-
+  One call through the layers: your code calls Read(), the core powers the divider, asks your port for ADC
+  conversions, powers it down again and returns the temperature to your code.
+reads: >-
+  Participants, left to right: Your code, NtcThermistor<Port> and Your port. The steps run from top to bottom. Your
+  code sends Read() to NtcThermistor<Port>. NtcThermistor<Port> sends SetBias(true) to Your port. A note over
+  NtcThermistor<Port> and Your port says: only when the port drives a bias pin. NtcThermistor<Port> sends
+  ReadRaw(channel, code) to Your port. Your port returns true, the code to NtcThermistor<Port>. A note over
+  NtcThermistor<Port> and Your port says: repeated for each sample. NtcThermistor<Port> sends SetBias(false) to Your
+  port. NtcThermistor<Port> sends mean, resistance, temperature to itself. NtcThermistor<Port> returns
+  Result<Reading>{Ok} to Your code.
+print: landscape
+sources:
+  - src/ntc_thermistor.ipp
+participants:
+  - {id: app, label: "Your code", tone: magenta}
+  - {id: core, label: "NtcThermistor<Port>", tone: green}
+  - {id: port, label: "Your port", tone: teal}
+steps:
+  - {from: app, to: core, label: "Read()"}
+  - {from: core, to: port, label: "SetBias(true)"}
+  - {note: "only when the port drives a bias pin", over: [core, port]}
+  - {from: core, to: port, label: "ReadRaw(channel, code)"}
+  - {from: port, to: core, label: "true, the code", return: true}
+  - {note: "repeated for each sample", over: [core, port]}
+  - {from: core, to: port, label: "SetBias(false)"}
+  - {from: core, to: core, label: "mean, resistance, temperature"}
+  - {from: core, to: app, label: "Result<Reading>{Ok}", return: true}
