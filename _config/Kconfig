@@ -19,9 +19,8 @@ config NTC_THERMISTOR_ADC_BITS
     range 8 24
     default 12
     help
-      The width of the converter your port reads. The ESP32 on-chip ADC converts at 12 bits (ESP32-C6), 9 to 12
-      (ESP32) or 13 (ESP32-S2): the example port refuses a width outside 9 to 13. Up to 24 is for a port that
-      reads an external converter.
+      The width of the code your port returns. The ESP32 example ignores it: its port returns calibrated
+      millivolts, always 12 bits. Up to 24 is for a port that reads an external converter.
 
 config NTC_THERMISTOR_SERIES_OHM
     int "Series resistor of the divider, in ohms"

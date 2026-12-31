@@ -6,6 +6,14 @@ version bump (a minor bump before 1.0).
 
 ## [Unreleased]
 
+### Fixed
+
+- One sample at a rail makes an averaged reading `OpenCircuit` or `ShortCircuit`. With `sample_count` above 1 and no
+  spread limit, a loose contact was averaged into a temperature: three samples at 25 °C and one at full scale read as
+  14 °C.
+- The ESP32 example reads calibrated millivolts, with fault margins above the ADC's error. It read the raw count
+  against an assumed full scale of 3100 mV with a margin of 2 counts, so a missing thermistor could read as -26 °C.
+
 ### Breaking
 
 - A `SetBias()` or `DelayUs()` hook with the wrong parameters is a compile error. It was taken for a missing hook
@@ -13,6 +21,12 @@ version bump (a minor bump before 1.0).
 
 ### Added
 
+- Requirements traceability (report only): `docs/requirements.yml` lists 50 requirements, each test names the ones it
+  verifies, and `docs/verification.md` and the promises of the contract page are generated from both.
+  `tools/mutants/requirements.txt` holds a code break per requirement that a linked test catches.
+- A bench test for a real thermistor (`ntc_thermistor_bench_test` for the ESP32-C6, `docs/bench-rig.md`): guided steps
+  and one PASS, FAIL or SKIP line per requirement. It is tested on the host against a model of the rig and not yet run on
+  hardware.
 - First version: a generic driver for NTC thermistors read through a resistor divider into an ADC port.
   - `NtcThermistor<Port>` with `EnsureInitialized()`, `Read()`, `ReadResistance()`, `ReadRawCode()`, `GetLastCode()`,
     `SetConfig()` and `GetConfig()`; the port

@@ -6,6 +6,7 @@
  *
  * EXPECT: AdcPort
  */
+// Verifies: REQ-NTC-045
 #include <cstdint>
 
 #include "ntc_thermistor.hpp"

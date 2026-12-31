@@ -67,8 +67,8 @@ application.
 | `NotInitialized` | 1 | A read before `EnsureInitialized()` succeeded |
 | `InvalidArgument` | 2 | The configuration is out of range or inconsistent (including a wait the port cannot make) |
 | `Bus` | 3 | `ReadRaw()` or `SetBias()` returned `false` |
-| `OpenCircuit` | 16 | The node is at the open rail: cut wire, missing part, divider not powered |
-| `ShortCircuit` | 17 | The node is at the short rail: shorted part or wire |
+| `OpenCircuit` | 16 | The node, or one of the averaged samples, is at the open rail: cut wire, missing part, divider not powered |
+| `ShortCircuit` | 17 | The node, or one of the averaged samples, is at the short rail: shorted part or wire |
 | `BelowRange` | 18 | Colder than the curve or the window, or a resistance that does not fit 32 bits |
 | `AboveRange` | 19 | Hotter than the curve or the window, or a resistance of zero |
 | `Unstable` | 20 | The samples differ by more than `max_spread_codes` |

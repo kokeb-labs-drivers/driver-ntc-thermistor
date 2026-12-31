@@ -48,15 +48,16 @@ start-up. A port for a board where the divider is always powered either leaves `
 
 ## Codes and millivolts
 
-Return the raw count. If your SDK gives only calibrated millivolts, map them back to a code of `adc_bits` bits over the
-full scale and declare that full scale (see [Reference, range and supplies](reference-and-supplies.md)):
+Return the raw count when it follows the supply or a known reference. If your SDK gives only calibrated millivolts, map
+them back to a code of `adc_bits` bits over the full scale and declare that full scale (see [Reference, range and
+supplies](reference-and-supplies.md)):
 
 ```cpp
 --8<-- "tests/docs/ports.cpp:millivolt-port"
 ```
 
 The ESP32 example, [`esp32_ntc_thermistor_port.hpp`](../examples/esp32/main/esp32_ntc_thermistor_port.hpp), uses the
-one-shot ADC and an optional GPIO.
+one-shot ADC with its calibration (one code per millivolt) and an optional GPIO.
 
 ## Describing your part and your hardware
 

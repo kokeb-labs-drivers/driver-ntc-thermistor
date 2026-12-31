@@ -112,6 +112,7 @@ inline constexpr uint64_t kMaxU64 = ~uint64_t{0U};
  * @param b Second factor.
  * @return The saturated product.
  */
+// Implements: REQ-NTC-047
 [[nodiscard]] constexpr uint64_t SatMul(uint64_t a, uint64_t b) noexcept {
   if ((a != 0U) && (b > (kMaxU64 / a))) {
     return kMaxU64;
@@ -125,6 +126,7 @@ inline constexpr uint64_t kMaxU64 = ~uint64_t{0U};
  * @param b Second term.
  * @return The saturated sum.
  */
+// Implements: REQ-NTC-047
 [[nodiscard]] constexpr uint64_t SatAdd(uint64_t a, uint64_t b) noexcept {
   return (b > (kMaxU64 - a)) ? kMaxU64 : (a + b);
 }
@@ -146,6 +148,7 @@ inline constexpr uint64_t kMaxU64 = ~uint64_t{0U};
  * @param v The value.
  * @return `v`, or the nearest `int32_t` limit.
  */
+// Implements: REQ-NTC-047
 [[nodiscard]] constexpr int32_t ClampToInt32(int64_t v) noexcept {
   constexpr int64_t kLowest = std::numeric_limits<int32_t>::min();
   constexpr int64_t kHighest = std::numeric_limits<int32_t>::max();

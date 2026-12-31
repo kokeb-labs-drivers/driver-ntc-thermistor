@@ -1,0 +1,536 @@
+# One code break or more for each requirement of docs/requirements.yml, in the catalogue format of ci-tools'
+# tools/mutation ("id | file | what the edit removes", then the old "- " and the new "+ " lines). Each was applied
+# alone, and a test linked to that requirement failed: a unit test or a compile-time check in its file, not only the
+# fuzzer. CI does not run this file (its mutation job generates its own edits); run it after changing a requirement or
+# its tests (docs/testing.md).
+
+REQ-NTC-001-a | inc/ntc_thermistor.hpp | the constructor stores the configuration
+-   NtcThermistor(Port& port, const Config& config) noexcept : port_(port), config_(config) {}
++   NtcThermistor(Port& port, const Config& config) noexcept : port_(port), config_() { (void)config; }
+
+REQ-NTC-001-b | inc/ntc_thermistor.hpp | the constructor makes no port call
+-   NtcThermistor(Port& port, const Config& config) noexcept : port_(port), config_(config) {}
++   NtcThermistor(Port& port, const Config& config) noexcept : port_(port), config_(config) { (void)port_.EnsureInitialized(); }
+
+REQ-NTC-002-a | src/ntc_thermistor.ipp | the check before a start
+-   if (check(config_) != Error::Ok) {
+-     return Result<void>::Failure(Error::InvalidArgument);
+-   }
+-   if (!port_.EnsureInitialized()) {
++   if (!port_.EnsureInitialized()) {
+
+REQ-NTC-002-b | src/ntc_thermistor.ipp | settle_us needs the bias switch
+-     if (config.settle_us > 0U) {
+-       return Error::InvalidArgument;
+-     }
+-   }
++   }
+
+REQ-NTC-002-c | src/ntc_thermistor.ipp | a wait needs DelayUs
+-     if (needs_delay) {
+-       return Error::InvalidArgument;
+-     }
++     static_cast<void>(needs_delay);
+
+REQ-NTC-003-a | src/ntc_thermistor.ipp | the switch-off of a start
+-     if (!port_.SetBias(false)) {
+-       return Result<void>::Failure(Error::Bus);
+-     }
+-   }
++   }
+
+REQ-NTC-004-a | src/ntc_thermistor.ipp | a second start is free
+-   if (initialized_) {
+-     return Result<void>::Success();
+-   }
+-   if (check(config_) != Error::Ok) {
++   if (check(config_) != Error::Ok) {
+
+REQ-NTC-005-a | src/ntc_thermistor.ipp | a read before the start
+-   if (!initialized_) {
+-     return Result<uint32_t>::Failure(Error::NotInitialized);
+-   }
+-   if constexpr (detail::HasSetBias<Port>) {
++   if constexpr (detail::HasSetBias<Port>) {
+
+REQ-NTC-005-b | src/ntc_thermistor.ipp | no read starts the driver
+-   if (!initialized_) {
+-     return Result<uint32_t>::Failure(Error::NotInitialized);
++   if (!EnsureInitialized()) {
++     return Result<uint32_t>::Failure(Error::NotInitialized);
+
+REQ-NTC-006-a | src/ntc_thermistor.ipp | a failed switch-off keeps the driver uninitialised
+-     if (!port_.SetBias(false)) {
+-       return Result<void>::Failure(Error::Bus);
+-     }
++     if (!port_.SetBias(false)) {
++       initialized_ = true;
++       return Result<void>::Failure(Error::Bus);
++     }
+
+REQ-NTC-007-a | src/ntc_thermistor.ipp | the settling wait
+-     if (config_.settle_us > 0U) {
+-       port_.DelayUs(config_.settle_us);
+-     }
+-   }
++   }
+
+REQ-NTC-007-b | src/ntc_thermistor.ipp | the switch-on before the samples
+-   if (!port_.SetBias(true)) {
++   if (!port_.SetBias(false)) {
+
+REQ-NTC-008-a | src/ntc_thermistor.ipp | the switch-off after a read
+-   const bool off = port_.SetBias(false); // off after a good read and after every failure
++   const bool off = true; // off after a good read and after every failure
+
+REQ-NTC-008-b | src/ntc_thermistor.ipp | the switch-off after a failed switch-on
+-     static_cast<void>(
+-         port_.SetBias(false)); // never leave the divider powered after a failed switch
+-     return Result<uint32_t>::Failure(Error::Bus);
++     return Result<uint32_t>::Failure(Error::Bus);
+
+REQ-NTC-009-a | src/ntc_thermistor.ipp | the configured channel
+-     if (!port_.ReadRaw(config_.adc_channel, code)) {
++     if (!port_.ReadRaw(0U, code)) {
+
+REQ-NTC-009-b | src/ntc_thermistor.ipp | the number of conversions
+-   for (uint32_t i = 0U; i < count; ++i) {
++   for (uint32_t i = 0U; i <= count; ++i) {
+
+REQ-NTC-009-c | src/ntc_thermistor.ipp | no wait after the last sample
+-       if (((i + 1U) < count) && (config_.sample_delay_us > 0U)) {
++       if ((i < count) && (config_.sample_delay_us > 0U)) {
+
+REQ-NTC-010-a | src/ntc_thermistor.ipp | the rounding of the mean
+-   return Result<uint32_t>::Success((sum + (count / 2U)) / count);
++   return Result<uint32_t>::Success(sum / count);
+
+REQ-NTC-010-b | src/ntc_thermistor.ipp | the mean, not the last sample
+-   return Result<uint32_t>::Success((sum + (count / 2U)) / count);
++   return Result<uint32_t>::Success((sum * 0U) + last_code_);
+
+REQ-NTC-011-a | inc/ntc_thermistor_conversion.hpp | the divider equation, low side
+-     return FineQuotient(SatMul(series, r.num), r.den - r.num);
++     return FineQuotient(SatMul(series, r.num), r.den);
+
+REQ-NTC-011-b | inc/ntc_thermistor_conversion.hpp | the divider equation, high side
+-   return FineQuotient(SatMul(series, r.den - r.num), r.num);
++   return FineQuotient(SatMul(series, r.den), r.num);
+
+REQ-NTC-011-c | inc/ntc_thermistor_conversion.hpp | which side the thermistor is on
+-   if (config.topology == Topology::NtcLowSide) {
+-     return FineQuotient(SatMul(series, r.num), r.den - r.num);
++   if (config.topology == Topology::NtcHighSide) {
++     return FineQuotient(SatMul(series, r.num), r.den - r.num);
+
+REQ-NTC-012-a | inc/ntc_thermistor_conversion.hpp | the reference scales the code
+-   return Ratio{.num = static_cast<uint64_t>(code) * config.adc_vref_mv,
++   return Ratio{.num = static_cast<uint64_t>(code) * config.divider_supply_mv,
+
+REQ-NTC-012-b | inc/ntc_thermistor_conversion.hpp | the supply scales the code
+-                .den = scale * config.divider_supply_mv};
++                .den = scale * config.adc_vref_mv};
+
+REQ-NTC-013-a | inc/ntc_thermistor_conversion.hpp | interpolation between the rows
+-   const int64_t t = static_cast<int64_t>(a.temperature_mc) + DivRound(span_t * (la - lr), la - lb);
++   const int64_t t = static_cast<int64_t>(a.temperature_mc) + (0 * DivRound(span_t * (la - lr), la - lb));
+
+REQ-NTC-013-b | inc/ntc_thermistor_conversion.hpp | the segment of the table
+-     if (RowFine(t[mid]) >= r) {
++     if (RowFine(t[mid]) < r) {
+
+REQ-NTC-014-a | inc/ntc_thermistor_conversion.hpp | the beta equation divides by B
+-   const int64_t term = DivRound(x * 65'536, static_cast<int64_t>(c.b_kelvin));
++   const int64_t term = DivRound(x * 65'536, int64_t{3950});
+
+REQ-NTC-014-b | inc/ntc_thermistor_conversion.hpp | 0 degC in kelvin
+- inline constexpr int64_t kZeroCelsiusMk = 273'150;
++ inline constexpr int64_t kZeroCelsiusMk = 273'000;
+
+REQ-NTC-014-c | inc/ntc_thermistor_conversion.hpp | the reference temperature of R0
+-   const int64_t t0_mk = static_cast<int64_t>(c.ref_temperature_mc) + kZeroCelsiusMk;
+-   const int64_t sum = DivRound(kInvScale, t0_mk) + term;
++   const int64_t t0_mk = int64_t{25'000} + kZeroCelsiusMk;
++   const int64_t sum = DivRound(kInvScale, t0_mk) + term;
+
+REQ-NTC-015-a | inc/ntc_thermistor_conversion.hpp | the cubic term
+-       c.sh_a_e15 + DivRound(c.sh_b_e15 * x, kQ16) + DivRound(c.sh_c_e15 * x3, kQ16);
++       c.sh_a_e15 + DivRound(c.sh_b_e15 * x, kQ16) + (0 * DivRound(c.sh_c_e15 * x3, kQ16));
+
+REQ-NTC-016-a | inc/ntc_thermistor_conversion.hpp | a table end is an error
+-     return Result<int32_t>::Failure(Error::BelowRange);
+-   }
+-   if (r < RowFine(last)) {
++     return Result<int32_t>::Success(first.temperature_mc);
++   }
++   if (r < RowFine(last)) {
+
+REQ-NTC-016-b | inc/ntc_thermistor_conversion.hpp | the hot table end is an error
+-   if (r < RowFine(last)) {
+-     return Result<int32_t>::Failure(Error::AboveRange);
++   if (r < RowFine(last)) {
++     return Result<int32_t>::Success(last.temperature_mc);
+
+REQ-NTC-016-c | inc/ntc_thermistor_conversion.hpp | the lower end of the window
+-   if (t.value < config.min_temperature_mc) {
++   if (t.value <= config.min_temperature_mc) {
+
+REQ-NTC-016-d | inc/ntc_thermistor_conversion.hpp | the upper end of the window
+-   if (t.value > config.max_temperature_mc) {
+-     return Result<Reading>::Failure(Error::AboveRange);
+-   }
+-   return Result<Reading>::Success(
++   return Result<Reading>::Success(
+
+REQ-NTC-017-a | inc/ntc_thermistor_conversion.hpp | a resistance beyond 32 bits
+-   if (ohms > kMaxU32) {
+-     return Result<Reading>::Failure(Error::BelowRange);
+-   }
+-   const Result<int32_t> t = CurveTemperature(config.curve, fine.value);
++   const Result<int32_t> t = CurveTemperature(config.curve, fine.value);
+
+REQ-NTC-017-b | inc/ntc_thermistor_conversion.hpp | a resistance beyond 32 bits, ReadResistance
+-   if (ohms > kMaxU32) {
+-     return Result<uint32_t>::Failure(Error::BelowRange);
+-   }
+-   return Result<uint32_t>::Success(static_cast<uint32_t>(ohms));
++   return Result<uint32_t>::Success(static_cast<uint32_t>(ohms));
+
+REQ-NTC-017-c | inc/ntc_thermistor_conversion.hpp | zero ohms has no temperature
+-   if (r == 0U) {
+-     return Result<int32_t>::Failure(Error::AboveRange);
+-   }
+-   if (!c.table.empty()) {
++   if (!c.table.empty()) {
+
+REQ-NTC-017-d | inc/ntc_thermistor_conversion.hpp | no positive 1/T, beta
+-   if (sum <= 0) {
+-     return Result<int32_t>::Failure(Error::AboveRange);
+-   }
+-   const int64_t t_mc = DivRound(kInvScale, sum) - kZeroCelsiusMk;
++   const int64_t t_mc = DivRound(kInvScale, sum) - kZeroCelsiusMk;
+
+REQ-NTC-017-e | inc/ntc_thermistor_conversion.hpp | no positive 1/T, Steinhart-Hart
+-   if (inverse <= 0) {
+-     return Result<int32_t>::Failure(Error::AboveRange);
+-   }
+-   const int64_t t_mc = DivRound(kShInvScale, inverse) - kZeroCelsiusMk;
++   const int64_t t_mc = DivRound(kShInvScale, inverse) - kZeroCelsiusMk;
+
+REQ-NTC-018-a | inc/ntc_thermistor_conversion.hpp | the open margin, low side
+-   const uint32_t high_margin = low_side ? config.open_margin_codes : config.short_margin_codes;
++   const uint32_t high_margin = config.short_margin_codes;
+
+REQ-NTC-018-b | inc/ntc_thermistor_conversion.hpp | the open fault at the low rail
+-   const Error low_fault = low_side ? Error::ShortCircuit : Error::OpenCircuit;
++   const Error low_fault = Error::ShortCircuit;
+
+REQ-NTC-018-c | inc/ntc_thermistor_conversion.hpp | the edge of the open margin
+-   if ((high_margin >= top) || (code >= (top - high_margin))) {
++   if ((high_margin >= top) || (code > (top - high_margin))) {
+
+REQ-NTC-019-a | inc/ntc_thermistor_conversion.hpp | the short margin
+-   const uint32_t low_margin = low_side ? config.short_margin_codes : config.open_margin_codes;
++   const uint32_t low_margin = config.open_margin_codes;
+
+REQ-NTC-019-b | inc/ntc_thermistor_conversion.hpp | the short fault at the high rail
+-   const Error high_fault = low_side ? Error::OpenCircuit : Error::ShortCircuit;
++   const Error high_fault = Error::OpenCircuit;
+
+REQ-NTC-019-c | inc/ntc_thermistor_conversion.hpp | the edge of the short margin
+-   return (code <= low_margin) ? low_fault : Error::Ok;
++   return (code < low_margin) ? low_fault : Error::Ok;
+
+REQ-NTC-020-a | inc/ntc_thermistor_conversion.hpp | the rail of a lower supply
+-     rail = (scale * config.divider_supply_mv) / config.adc_vref_mv;
++     rail = scale;
+
+REQ-NTC-021-a | src/ntc_thermistor.ipp | a sample at a rail in an average
+-     if (fault != Error::Ok) {
+-       return Result<uint32_t>::Failure(fault);
+-     }
++     static_cast<void>(fault);
+
+REQ-NTC-021-b | inc/ntc_thermistor_conversion.hpp | both rails are OpenCircuit
+-   if ((low == Error::OpenCircuit) || (high == Error::OpenCircuit)) {
+-     return Error::OpenCircuit;
+-   }
+-   return (low != Error::Ok) ? low : high;
++   return (low != Error::Ok) ? low : high;
+
+REQ-NTC-021-c | inc/ntc_thermistor_conversion.hpp | the highest sample counts
+-   return (low != Error::Ok) ? low : high;
++   return low;
+
+REQ-NTC-022-a | src/ntc_thermistor.ipp | a sample out of scale
+-     if (code >= scale) {
+-       return Result<uint32_t>::Failure(Error::CodeOutOfScale);
+-     }
+-     sum += code;
++     sum += code;
+
+REQ-NTC-022-b | inc/ntc_thermistor_conversion.hpp | a code out of scale, Convert
+-   if (code >= scale) {
+-     return Error::CodeOutOfScale;
+-   }
++   static_cast<void>(scale);
+
+REQ-NTC-023-a | src/ntc_thermistor.ipp | the spread limit
+-   if ((config_.max_spread_codes > 0U) && ((highest - lowest) > config_.max_spread_codes)) {
++   if ((config_.max_spread_codes > 0U) && ((highest - lowest) > (config_.max_spread_codes + 1U))) {
+
+REQ-NTC-023-b | src/ntc_thermistor.ipp | a limit of 0 is no check
+-   if ((config_.max_spread_codes > 0U) && ((highest - lowest) > config_.max_spread_codes)) {
++   if (((highest - lowest) > config_.max_spread_codes)) {
+
+REQ-NTC-024-a | src/ntc_thermistor.ipp | the samples' error before the switch-off's
+-   if (!mean) {
+-     return mean;
+-   }
+-   return off ? mean : Result<uint32_t>::Failure(Error::Bus);
++   if (!off) {
++     return Result<uint32_t>::Failure(Error::Bus);
++   }
++   return off ? mean : Result<uint32_t>::Failure(Error::Bus);
+
+REQ-NTC-025-a | src/ntc_thermistor.ipp | a failed conversion
+-     if (!port_.ReadRaw(config_.adc_channel, code)) {
+-       return Result<uint32_t>::Failure(Error::Bus);
+-     }
++     static_cast<void>(port_.ReadRaw(config_.adc_channel, code));
+
+REQ-NTC-025-b | src/ntc_thermistor.ipp | a failed switch-off after a read
+-   return off ? mean : Result<uint32_t>::Failure(Error::Bus);
++   static_cast<void>(off);
++   return mean;
+
+REQ-NTC-025-c | src/ntc_thermistor.ipp | a failed ADC bring-up
+-   if (!port_.EnsureInitialized()) {
+-     return Result<void>::Failure(Error::Bus);
+-   }
++   static_cast<void>(port_.EnsureInitialized());
+
+REQ-NTC-026-a | inc/ntc_thermistor_conversion.hpp | a failed conversion returns zero
+-   if (t.value < config.min_temperature_mc) {
+-     return Result<Reading>::Failure(Error::BelowRange);
++   if (t.value < config.min_temperature_mc) {
++     return {Reading{.temperature_mc = t.value, .resistance_ohm = 1U, .code = code, .uncertainty_mc = 1U}, Error::BelowRange};
+
+REQ-NTC-026-b | src/ntc_thermistor.ipp | a failed raw read returns zero
+-   using detail::operator""_u32;
+-   return acquire(1_u32);
++   using detail::operator""_u32;
++   Result<uint32_t> r = acquire(1_u32);
++   r.value = last_code_;
++   return r;
+
+REQ-NTC-027-a | src/ntc_thermistor.ipp | a failed read keeps the driver started
+-   if (!mean) {
+-     return Result<Reading>::Failure(mean.error);
++   if (!mean) {
++     initialized_ = false;
++     return Result<Reading>::Failure(mean.error);
+
+REQ-NTC-028-a | inc/ntc_thermistor_conversion.hpp | the offset
+-       Reading{.temperature_mc = SaturatingAdd(t.value, config.offset_mc),
++       Reading{.temperature_mc = t.value,
+
+REQ-NTC-028-b | inc/ntc_thermistor_conversion.hpp | the offset after the window
+-   if (t.value > config.max_temperature_mc) {
++   if (SaturatingAdd(t.value, config.offset_mc) > config.max_temperature_mc) {
+
+REQ-NTC-028-c | inc/ntc_thermistor_conversion.hpp | the offset saturates
+-   return ClampToInt32(static_cast<int64_t>(a) + b);
++   return static_cast<int32_t>(static_cast<uint32_t>(a) + static_cast<uint32_t>(b));
+
+REQ-NTC-029-a | inc/ntc_thermistor_conversion.hpp | the tolerance of R
+-   total = SatAdd(total, ResistanceTerm(config.curve, r, t_mc, config.curve.r_tol_ppm));
+-   total = SatAdd(total, ResistanceTerm(config.curve, r, t_mc, config.series_tol_ppm));
++   total = SatAdd(total, ResistanceTerm(config.curve, r, t_mc, config.series_tol_ppm));
+
+REQ-NTC-029-b | inc/ntc_thermistor_conversion.hpp | the tolerance of the series resistor
+-   total = SatAdd(total, ResistanceTerm(config.curve, r, t_mc, config.series_tol_ppm));
+-   total = SatAdd(total, BetaTerm(config.curve, t_mc));
++   total = SatAdd(total, BetaTerm(config.curve, t_mc));
+
+REQ-NTC-029-c | inc/ntc_thermistor_conversion.hpp | the tolerance of B
+-   total = SatAdd(total, BetaTerm(config.curve, t_mc));
+-   total = SatAdd(total, config.curve.curve_error_mc);
++   total = SatAdd(total, config.curve.curve_error_mc);
+
+REQ-NTC-029-d | inc/ntc_thermistor_conversion.hpp | the error of the curve
+-   total = SatAdd(total, config.curve.curve_error_mc);
+-   total = (total < 1U) ? uint64_t{1U} : total;
++   total = (total < 1U) ? uint64_t{1U} : total;
+
+REQ-NTC-029-e | inc/ntc_thermistor_conversion.hpp | the ADC code
+-   uint64_t total = (up > down) ? up : down;
++   uint64_t total = 0U;
++   static_cast<void>(up);
++   static_cast<void>(down);
+
+REQ-NTC-029-f | inc/ntc_thermistor_conversion.hpp | the bound saturates
+-   return static_cast<uint32_t>((total > kMaxU32) ? kMaxU32 : total);
++   return static_cast<uint32_t>(total);
+
+REQ-NTC-030-a | inc/ntc_thermistor_conversion.hpp | the mean code in the reading
+-               .code = code,
++               .code = 0U,
+
+REQ-NTC-031-a | src/ntc_thermistor.ipp | ReadResistance has no window
+-   return detail::ResistanceOfCode(config_, mean.value);
++   const Result<Reading> r = detail::ConvertCode(config_, mean.value);
++   return {r.value.resistance_ohm, r.error};
+
+REQ-NTC-032-a | src/ntc_thermistor.ipp | one conversion
+-   return acquire(1_u32);
++   static_cast<void>(1_u32);
++   return acquire(config_.sample_count);
+
+REQ-NTC-033-a | src/ntc_thermistor.ipp | the last code of an out-of-scale sample
+-     last_code_ = code;
+-     if (code >= scale) {
+-       return Result<uint32_t>::Failure(Error::CodeOutOfScale);
+-     }
++     if (code >= scale) {
++       return Result<uint32_t>::Failure(Error::CodeOutOfScale);
++     }
++     last_code_ = code;
+
+REQ-NTC-034-a | inc/ntc_thermistor_types.hpp | a limit of the configuration: 1 s
+-   const bool waits = (config.sample_delay_us <= kMaxWaitUs) && (config.settle_us <= kMaxWaitUs);
++   const bool waits = (config.sample_delay_us <= kMaxWaitUs) && (config.settle_us <= (kMaxWaitUs + 1U));
+
+REQ-NTC-034-b | inc/ntc_thermistor_types.hpp | a limit of the configuration: the reference
+-   const bool separate = (config.adc_vref_mv >= 1U) && (config.adc_vref_mv <= kMaxSupplyMv) &&
++   const bool separate = (config.adc_vref_mv >= 1U) && (config.adc_vref_mv < kMaxSupplyMv) &&
+
+REQ-NTC-034-c | inc/ntc_thermistor_types.hpp | a limit of the configuration: the curve error
+-       (c.curve_error_mc <= kMaxCurveErrorMc) &&
++       true &&
+
+REQ-NTC-035-a | inc/ntc_thermistor_types.hpp | an equation needs a window
+-   return (config.min_temperature_mc != kNoMinTemperatureMc) &&
+-          (config.max_temperature_mc != kNoMaxTemperatureMc) &&
+-          (config.min_temperature_mc > kAbsoluteZeroMc);
++   return (config.min_temperature_mc > kAbsoluteZeroMc);
+
+REQ-NTC-035-b | inc/ntc_thermistor_types.hpp | coefficients with a table
+-     return TableValid(c.table) && NoShCoefficients(c);
++     return TableValid(c.table);
+
+REQ-NTC-035-c | inc/ntc_thermistor_types.hpp | coefficients with R0 and B
+-   return bounded && unused && rising && WindowDeclared(config);
++   static_cast<void>(unused);
++   return bounded && rising && WindowDeclared(config);
+
+REQ-NTC-036-a | inc/ntc_thermistor_types.hpp | the number of rows
+-   if ((rows < kMinTableRows) || (rows > kMaxTableRows)) {
++   if ((rows < kMinTableRows) || (rows > (kMaxTableRows + 1U))) {
+
+REQ-NTC-036-b | inc/ntc_thermistor_types.hpp | the temperature rises
+-          (row.resistance_ohm > 0U) && (row.temperature_mc > prev.temperature_mc);
++          (row.resistance_ohm > 0U);
+
+REQ-NTC-037-a | inc/ntc_thermistor_types.hpp | Validate in a static_assert
+-   return ok ? Error::Ok : Error::InvalidArgument;
++   static_cast<void>(ok);
++   return Error::Ok;
+
+REQ-NTC-038-a | src/ntc_thermistor.ipp | a refused configuration is not used
+-   if (check(config) != Error::Ok) {
+-     return Result<void>::Failure(Error::InvalidArgument);
+-   }
+-   config_ = config;
++   config_ = config;
++   if (check(config) != Error::Ok) {
++     return Result<void>::Failure(Error::InvalidArgument);
++   }
+
+REQ-NTC-038-b | src/ntc_thermistor.ipp | an accepted configuration is used
+-   config_ = config;
+-   return Result<void>::Success();
++   return Result<void>::Success();
+
+REQ-NTC-039-a | inc/ntc_thermistor_kconfig.hpp | the topology of the menu
+-   c.topology = Topology::NtcHighSide;
++   c.topology = Topology::NtcLowSide;
+
+REQ-NTC-039-b | inc/ntc_thermistor_kconfig.hpp | the curve of the menu
+- #elif defined(CONFIG_NTC_THERMISTOR_CURVE_GENERIC_B3950)
+-   return presets::kGeneric10kB3950;
++ #elif defined(CONFIG_NTC_THERMISTOR_CURVE_GENERIC_B3950)
++   return Curve{};
+
+REQ-NTC-040-a | inc/ntc_thermistor_types.hpp | a default
+-   uint32_t open_margin_codes{2}; ///< Codes at the open rail that count as an open circuit.
++   uint32_t open_margin_codes{1}; ///< Codes at the open rail that count as an open circuit.
+
+REQ-NTC-041-a | inc/ntc_thermistor_presets.hpp | the datasheet's B
+-     .b_kelvin = 3'435,
++     .b_kelvin = 3'380,
+
+REQ-NTC-041-b | inc/ntc_thermistor_presets.hpp | a row of the table
+-     {.resistance_ohm = 1'451, .temperature_mc = 85'000},
++     {.resistance_ohm = 1'541, .temperature_mc = 85'000},
+
+REQ-NTC-042-a | inc/ntc_thermistor_conversion.hpp | Convert checks the configuration
+-   if (Validate(config) != Error::Ok) {
+-     return Result<Reading>::Failure(Error::InvalidArgument);
+-   }
+-   return detail::ConvertCode(config, mean_code);
++   return detail::ConvertCode(config, mean_code);
+
+REQ-NTC-043-a | inc/ntc_thermistor_conversion.hpp | the self-heating power
+-   const uint64_t p = detail::DivRoundU(detail::DivRoundU(volts_squared_r, total), total);
++   const uint64_t p = detail::DivRoundU(volts_squared_r, total);
+
+REQ-NTC-043-b | inc/ntc_thermistor_conversion.hpp | 32 degrees Fahrenheit
+-   return detail::ClampToInt32(scaled + 32'000);
++   return detail::ClampToInt32(scaled + 23'000);
+
+REQ-NTC-044-a | tools/ntc_table.py | 0 degC in kelvin, in the table tool
+- K0 = 273.15
++ K0 = 273.0
+
+REQ-NTC-045-a | inc/ntc_thermistor.hpp | a SetBias hook with another signature
+-   static_assert(!detail::DeclaresSetBias<Port> || detail::HasSetBias<Port>,
++   static_assert(true || detail::HasSetBias<Port>,
+
+REQ-NTC-045-b | inc/ntc_thermistor.hpp | a DelayUs hook with another signature
+-   static_assert(!detail::DeclaresDelayUs<Port> || detail::HasDelayUs<Port>,
++   static_assert(true || detail::HasDelayUs<Port>,
+
+REQ-NTC-046-a | inc/ntc_thermistor.hpp | noexcept
+-   [[nodiscard]] bool IsInitialized() const noexcept {
++   [[nodiscard]] bool IsInitialized() const {
+
+REQ-NTC-046-b | src/ntc_thermistor.ipp | no heap
+-   const uint32_t scale = detail::FullScale(config_.adc_bits);
+-   uint32_t sum = 0U;
++   delete new uint32_t{0U};
++   const uint32_t scale = detail::FullScale(config_.adc_bits);
++   uint32_t sum = 0U;
+
+REQ-NTC-047-a | inc/ntc_thermistor_math.hpp | a product that does not fit
+-   if ((a != 0U) && (b > (kMaxU64 / a))) {
+-     return kMaxU64;
+-   }
+-   return a * b;
++   return a * b;
+
+REQ-NTC-047-b | inc/ntc_thermistor_math.hpp | a sum that does not fit
+-   return (b > (kMaxU64 - a)) ? kMaxU64 : (a + b);
++   return a + b;
+
+REQ-NTC-048-a | src/ntc_thermistor.ipp | an error that is returned, and one that never is
+-     return Result<uint32_t>::Failure(Error::Unstable);
++     return Result<uint32_t>::Failure(Error::Timeout);
+
+REQ-NTC-049-a | inc/ntc_thermistor_types.hpp | the version comes from the build
+-   return NTC_THERMISTOR_VERSION_STRING;
++   return "0.1.0";
+
+REQ-NTC-050-a | inc/ntc_thermistor_types.hpp | the name of an error
+-     return "BelowRange";
++     return "AboveRange";

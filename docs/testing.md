@@ -20,6 +20,9 @@ ctest --test-dir build --output-on-failure
 | [`tests/generated/`](../tests/generated) | The output of `tools/ntc_table.py` (built at test time) is a valid table that `Convert()` follows to 0.06 K; the tool's own checks run as a test |
 | [`tests/test_bias.cpp`](../tests/test_bias.cpp) | The order of port calls and the divider off on every path |
 | [`tests/test_errors.cpp`](../tests/test_errors.cpp) | Every error value the driver can return is returned by a real call; `ToString`, `Result`, version |
+| [`tests/test_contract.cpp`](../tests/test_contract.cpp) | Which error comes first, zero values on failure, the driver after a failure, the defaults, the equations to the ohm and to 5 mK, `noexcept`, no heap ([`test_heap_calls.cpp`](../tests/test_heap_calls.cpp) counts the allocations) |
+| [`tests/esp32_port_check.cpp`](../tests/esp32_port_check.cpp) | The ESP32 example's port against stub ESP-IDF headers: calibration per channel, a cut or shorted thermistor within the ADC's error |
+| [`tests/bench_test_check.cpp`](../tests/bench_test_check.cpp) | The bench test itself: it passes a good rig and fails a bad thermistor or rig |
 | [`tests/test_kconfig.cpp`](../tests/test_kconfig.cpp) | The menuconfig defaults, the curve choices |
 | [`tests/test_documented.cpp`](../tests/test_documented.cpp) | Documented figures and limits: defaults, range ends, register tables |
 | [`tests/mock_ntc_thermistor.hpp`](../tests/mock_ntc_thermistor.hpp) | The model and the mock ports |
@@ -49,6 +52,34 @@ steps for the step rule:
 Each case runs for the parts and for both divider topologies, 10, 12 and 16 bits. The interpolation bounds the
 tests assert are pinned numbers measured from the model (see [Conversion](conversion.md)), not loosened to pass.
 
+## Requirements and their tests
+
+**Requirements traced to host tests; not verified on hardware; not certified.**
+
+[`docs/requirements.yml`](requirements.yml) lists what the driver promises, one testable statement per entry with its
+source. Each entry is approved or proposed; the page says how many are approved. A test names the requirements it
+verifies in one comment line above it, and the code of a safety requirement names it too:
+
+```cpp
+// Verifies: REQ-NTC-021, REQ-NTC-026, REQ-NTC-031
+TEST_CASE("One sample at a rail is that rail's fault, never averaged into a temperature") {
+```
+
+[Verification](verification.md) and the promises on [Contract](contract.md) are generated from the two. After a change,
+run the generator from a [ci-tools](https://github.com/kokeb-labs/ci-tools/blob/main/docs/ru-traceability.md) checkout:
+
+```bash
+python3 ../ci-tools/tools/traceability/traceability.py write
+```
+
+When a requirement changes its meaning, raise its `version`; every tag must then name the new one, so each test is
+looked at again. Results never go into the repository: the `Traceability` job reads them from the host tests of the
+same run and keeps the matrix, per compiler, in the run's `traceability` artifact. The hardware column says "not run".
+For now the job only reports: a finding is a warning.
+
+[`tools/mutants/requirements.txt`](../tools/mutants/requirements.txt) shows that the tests can fail: it breaks the code in
+one or more ways per requirement, and for each break a test linked to that requirement failed (or its compile-time check), without the fuzzer.
+
 ## Fuzz tests
 
 Everything the driver reads is a code from the port's ADC, so the code is the untrusted input.
@@ -59,7 +90,7 @@ fail, return a rail code, a value above scale, or a code that wobbles. After eve
 and aborts, naming the line, when one breaks:
 
 - a failed call carries an `Error` this driver returns and a zeroed value; a node code at the open rail is never `Ok`
-  and never the other fault;
+  and never the other fault, also when it is one sample of several;
 - before `EnsureInitialized()` succeeds no port call is made; `InvalidArgument` means none was made; an empty curve, or
   a beta curve without a window, is always `InvalidArgument`;
 - an `Ok` temperature lies inside the window and, in table mode, inside the table's span plus the offset; in beta mode
@@ -140,6 +171,7 @@ the `CI gate` job, the single required check (`CI gate / gate`).
 | Job | What it checks |
 | --- | --- |
 | Host tests | GCC, then Clang (one job), build and run every test above, then build and run `examples/host` on its own |
+| Traceability | Every requirement has a test, every tag names a current requirement, and the results of the linked tests (report only, see [Requirements and their tests](#requirements-and-their-tests)) |
 | Host quality | The gates above: complexity, coverage, sanitizers, fuzzing |
 | Cross-compile | `arm-none-eabi-g++` for Cortex-M0+, M4F and M7F with the strict flags, warnings as errors (nothing linked) |
 | C++ lint | clang-format and clang-tidy over the sources |
@@ -162,7 +194,7 @@ driver states how far it has been checked as a level, in `driver.yml` (`hardware
 | H1 | A defined bench rig ran the example; the rig document and the logs are kept |
 | H2 | A hardware engineer reviewed the rig and the steps and signed off |
 
-An MCU example ([Examples](examples.md)) is the bench test: run it on the chip and compare what it logs with what the
-chip should report. Record the rig and the result in the pull request's bench-status section; the
-`hardware-validation` skill says what evidence each level needs and how to write the rig document.
-`tools/check_hardware.py` keeps the level, the badge and the evidence in step.
+The bench test is ready and **not yet run**: [Bench rig](bench-rig.md) has the wiring, the steps, the limits and the
+requirements that hardware cannot show. Its own logic is tested on the host against a model of the rig
+(`ntc_thermistor_bench_test_check`). The `hardware-validation` skill says what evidence each level needs and how to write
+the rig document. `tools/check_hardware.py` keeps the level, the badge and the evidence in step.

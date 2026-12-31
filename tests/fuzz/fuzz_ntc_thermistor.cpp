@@ -26,9 +26,9 @@
  * inside the table's span plus the offset; an `Ok` resistance lies inside the
  * table's resistance range; in beta mode the temperature is above absolute zero
  * before the offset;
- * - `Ok` never comes from a failed sample, a sample at or above 2^bits, or a
- * spread above `max_spread_codes`; `uncertainty_mc` is at least 1 and the mean
- * code is the rounded mean;
+ * - `Ok` never comes from a failed sample, a sample at or above 2^bits, a
+ * sample at a rail, or a spread above `max_spread_codes`; `uncertainty_mc` is at least 1 and the
+ * mean code is the rounded mean;
  * - `SetBias` is switched on and off the same number of times in a `Read`, the
  * last call is off, also on every error path;
  * - over 64 probe codes taken from the input, sorted, `Convert` is monotone and
@@ -42,6 +42,10 @@
  * `-DNTC_THERMISTOR_BUILD_FUZZERS=ON`), and as a plain executable that replays
  * the corpus in tests/fuzz/corpus/ as a CTest on any compiler.
  */
+// Verifies: REQ-NTC-002, REQ-NTC-004, REQ-NTC-005, REQ-NTC-006, REQ-NTC-008, REQ-NTC-009,
+// REQ-NTC-010 Verifies: REQ-NTC-016, REQ-NTC-018, REQ-NTC-019, REQ-NTC-020, REQ-NTC-021,
+// REQ-NTC-022, REQ-NTC-023 Verifies: REQ-NTC-025, REQ-NTC-026, REQ-NTC-032, REQ-NTC-033,
+// REQ-NTC-038, REQ-NTC-047, REQ-NTC-048
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -408,6 +412,7 @@ Probe Before(const FuzzPort& port) noexcept {
 /// and within the spread.
 struct Samples {
   uint32_t mean = 0;
+  Error rail = Error::Ok; ///< The fault of a sample at a rail; both rails: OpenCircuit.
   bool in_scale = true;
   bool spread_ok = true;
 };
@@ -421,6 +426,11 @@ Samples Summarise(const FuzzPort& port, const Probe& b, const Config& c) noexcep
   for (int i = 0; i < n; ++i) {
     const uint32_t code = port.Sample(b.samples + i);
     s.in_scale = s.in_scale && (code < (uint32_t{1} << c.adc_bits));
+    const Error fault = ntc_thermistor::Convert(c, code).error;
+    if ((fault == Error::OpenCircuit) ||
+        ((fault == Error::ShortCircuit) && (s.rail == Error::Ok))) {
+      s.rail = fault;
+    }
     lo = std::min(lo, code);
     hi = std::max(hi, code);
     sum += code;
@@ -462,7 +472,7 @@ void DoRead(Driver& d, FuzzPort& port, bool was_up) noexcept {
   const int expected = c.sample_count;
   const bool complete = (taken == expected) && ((port.Reads() - b.reads) == taken);
   if (r.ok()) {
-    Check(complete && s.in_scale && s.spread_ok);
+    Check(complete && s.in_scale && s.spread_ok && (s.rail == Error::Ok));
     Check(r.value.code == s.mean);
     CheckReading(c, r.value);
     return;
@@ -474,9 +484,9 @@ void DoRead(Driver& d, FuzzPort& port, bool was_up) noexcept {
   } else if (r.error == Error::CodeOutOfScale) {
     Check(!s.in_scale);
   } else if (complete && s.in_scale && s.spread_ok && (r.error != Error::Bus)) {
-    // a fault or a range error is exactly what the pure conversion says of the
-    // mean code
-    Check(ntc_thermistor::Convert(c, s.mean).error == r.error);
+    // a sample at a rail is that fault; otherwise the error is exactly what the pure conversion
+    // says of the mean code
+    Check(r.error == ((s.rail != Error::Ok) ? s.rail : ntc_thermistor::Convert(c, s.mean).error));
   } else {
     Check(r.error == Error::Bus || !complete);
   }
@@ -493,7 +503,7 @@ void DoReadResistance(Driver& d, FuzzPort& port, bool was_up) noexcept {
   }
   const Samples s = Summarise(port, b, c);
   if (r.ok()) {
-    Check(s.in_scale && s.spread_ok);
+    Check(s.in_scale && s.spread_ok && (s.rail == Error::Ok));
     Check(ntc_thermistor::ConvertResistance(c, s.mean).value == r.value);
   } else {
     Check(r.value == 0U);

@@ -7,7 +7,8 @@ What the driver does not do, what is unverified, and what would settle each.
 The driver is **host-tested against a model of the divider and fuzzed. It has not been run on a thermistor.** The bench
 steps that would settle it: read a known part at an ice bath, room temperature and a warm bath with a reference
 thermometer and compare with the bound; cut the thermistor and short it and see `OpenCircuit` and `ShortCircuit`; power
-the divider from a GPIO and check the settle time against the filter.
+the divider from a GPIO and check the settle time against the filter. [Bench rig](bench-rig.md) is a ready test for
+these; it has not been run yet.
 
 The ratio convention (`code / 2^bits` against `code / (2^bits - 1)`) is inside the quantisation and pinned by a test; it
 is not verified on hardware.
@@ -38,7 +39,8 @@ and [Worked example](worked-example.md). Nothing generic depends on it.
   to 8000, a series resistor to 16 MOhm, a resistance below 2^32 ohm.
 - **A cut wire between the node and the ADC pin.** A floating input reads whatever it last held; the driver cannot tell
   it from a temperature. A pull resistor at the pin (or a second reading with the divider off) is yours.
-- **Calibrating the ADC.** The driver takes a raw count and a full scale.
+- **Calibrating the ADC.** The driver takes a code and a full scale. The ADC's own error is neither corrected nor part of
+  `uncertainty_mc`, and the fault margins must be larger than it.
 - **Thread safety.** One owner task per object.
 - **Beta B in finer units.** `b_kelvin` is an integer; a part that quotes a decimal B rounds, under 0.01 K at the ends.
 

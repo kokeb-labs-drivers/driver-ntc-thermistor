@@ -7,6 +7,7 @@
  *
  * EXPECT: SetBias hook must be
  */
+// Verifies: REQ-NTC-045
 #include "mock_ntc_thermistor.hpp"
 #include "ntc_thermistor.hpp"
 #include "ntc_thermistor_presets.hpp"

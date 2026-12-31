@@ -35,9 +35,13 @@ ratiometric divider.
 ## An ADC that is not linear to its reference
 
 Some ADCs (for example a microcontroller ADC with attenuation) have a full scale that depends on a setting and a
-transfer curve that is not exactly straight. The driver takes a raw count and a full scale in millivolts: it does not
+transfer curve that is not exactly straight. The driver takes a code and a full scale in millivolts: it does not
 calibrate. Either calibrate in the port (return a code scaled to the full scale), or declare the effective full scale
-from a measurement of your board. The ESP32 example does the second and says so in its README.
+from a measurement of your board. The [ESP32 example](../examples/esp32/README.md) does the first: one code is one
+calibrated millivolt.
+
+The error that is left is not in `uncertainty_mc`, and the fault margins must cover it. For the ESP32-C6 it is ±40 mV,
+about ±1.1 °C at 25 °C with a 10 kOhm divider on 3.3 V and B 3950.
 
 ## Range
 

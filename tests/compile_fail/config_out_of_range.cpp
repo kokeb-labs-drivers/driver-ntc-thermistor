@@ -7,6 +7,7 @@
  *
  * EXPECT: Validate
  */
+// Verifies: REQ-NTC-037
 #include "ntc_thermistor_presets.hpp"
 #include "ntc_thermistor_types.hpp"
 

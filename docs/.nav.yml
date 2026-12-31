@@ -22,10 +22,12 @@ nav:
       - Porting: porting.md
       - Examples: examples.md
       - Troubleshooting: troubleshooting.md
+      - Bench rig: bench-rig.md
   - Reference:
       - API reference: api-reference.md
       - Datasheet map: datasheet.md
       - Testing and CI: testing.md
+      - Verification: verification.md
       - Figures: diagrams/index.md
       - Changelog: changelog.md
       - Repository setup: repo-setup.md
