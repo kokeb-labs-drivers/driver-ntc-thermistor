@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <limits>
 #include <new>
 #include <span>
@@ -404,6 +405,7 @@ TEST_CASE("With a table, R0 and B are a description only: they change nothing") 
 // Verifies: REQ-NTC-034, REQ-NTC-036
 TEST_CASE("A table of 1 or 257 rows, a rising resistance or a repeated temperature is refused") {
   std::vector<TablePoint> rows;
+  rows.reserve(257);
   for (uint32_t i = 0; i < 257U; ++i) {
     rows.push_back({1'000'000U - (i * 1'000U), static_cast<int32_t>(i) * 100});
   }
@@ -422,6 +424,258 @@ TEST_CASE("A table of 1 or 257 rows, a rising resistance or a repeated temperatu
   rows[255].temperature_mc = rows[254].temperature_mc;
   CHECK_EQ(check(256), Error::InvalidArgument);
   CHECK_EQ(check(255), Error::Ok);
+}
+
+/// The Steinhart-Hart coefficients of a common 10 kOhm part.
+ntc_thermistor::Curve ShCurve() {
+  ntc_thermistor::Curve curve{};
+  curve.sh_a_e15 = 876'763'300'000;
+  curve.sh_b_e15 = 252'789'900'000;
+  curve.sh_c_e15 = 190'668'100;
+  return curve;
+}
+
+// Verifies: REQ-NTC-034, REQ-NTC-035
+TEST_CASE("Validate at run time: every field at its limit, and one step beyond it") {
+  struct Case {
+    void (*edit)(Config&);
+    Error expected;
+  };
+  const Case cases[] = {
+      {[](Config& c) { c.adc_bits = 8; }, Error::Ok},
+      {[](Config& c) { c.adc_bits = 7; }, Error::InvalidArgument},
+      {[](Config& c) { c.adc_bits = 24; }, Error::Ok},
+      {[](Config& c) { c.adc_bits = 25; }, Error::InvalidArgument},
+      {[](Config& c) { c.topology = static_cast<Topology>(9); }, Error::InvalidArgument},
+      {[](Config& c) { c.series_ohm = 0; }, Error::InvalidArgument},
+      {[](Config& c) { c.series_ohm = 16'777'217; }, Error::InvalidArgument},
+      {[](Config& c) { c.series_tol_ppm = 500'001; }, Error::InvalidArgument},
+      {[](Config& c) { c.adc_vref_mv = 3300; }, Error::InvalidArgument},
+      {[](Config& c) { c.divider_supply_mv = 3300; }, Error::InvalidArgument},
+      {[](Config& c) {
+         c.adc_vref_mv = 20'000;
+         c.divider_supply_mv = 20'000;
+       },
+       Error::Ok},
+      {[](Config& c) {
+         c.adc_vref_mv = 20'001;
+         c.divider_supply_mv = 3300;
+       },
+       Error::InvalidArgument},
+      {[](Config& c) {
+         c.adc_vref_mv = 3300;
+         c.divider_supply_mv = 20'001;
+       },
+       Error::InvalidArgument},
+      {[](Config& c) {
+         c.adc_vref_mv = 3300;
+         c.divider_supply_mv = 3300;
+         c.open_margin_codes = 0;
+       },
+       Error::InvalidArgument},
+      {[](Config& c) {
+         c.adc_vref_mv = 3300;
+         c.divider_supply_mv = 3300;
+         c.short_margin_codes = 0;
+       },
+       Error::InvalidArgument},
+      {[](Config& c) { c.sample_count = 0; }, Error::InvalidArgument},
+      {[](Config& c) { c.sample_count = 16; }, Error::Ok},
+      {[](Config& c) { c.sample_count = 17; }, Error::InvalidArgument},
+      {[](Config& c) {
+         c.open_margin_codes = 4000;
+         c.short_margin_codes = 94;
+       },
+       Error::Ok},
+      {[](Config& c) {
+         c.open_margin_codes = 4000;
+         c.short_margin_codes = 95;
+       },
+       Error::InvalidArgument},
+      {[](Config& c) { c.min_temperature_mc = c.max_temperature_mc; }, Error::InvalidArgument},
+      {[](Config& c) { c.offset_mc = -20'000; }, Error::Ok},
+      {[](Config& c) { c.offset_mc = -20'001; }, Error::InvalidArgument},
+      {[](Config& c) { c.offset_mc = 20'001; }, Error::InvalidArgument},
+      {[](Config& c) {
+         c.settle_us = 1'000'000;
+         c.sample_delay_us = 1'000'000;
+       },
+       Error::Ok},
+      {[](Config& c) { c.settle_us = 1'000'001; }, Error::InvalidArgument},
+      {[](Config& c) { c.sample_delay_us = 1'000'001; }, Error::InvalidArgument},
+      {[](Config& c) { c.min_temperature_mc = ntc_thermistor::kNoMinTemperatureMc; },
+       Error::InvalidArgument},
+      {[](Config& c) { c.max_temperature_mc = ntc_thermistor::kNoMaxTemperatureMc; },
+       Error::InvalidArgument},
+      {[](Config& c) { c.min_temperature_mc = -273'150; }, Error::InvalidArgument},
+      {[](Config& c) { c.curve.r0_ohm = 0; }, Error::InvalidArgument},
+      {[](Config& c) { c.curve.r0_ohm = 10'000'001; }, Error::InvalidArgument},
+      {[](Config& c) { c.curve.b_kelvin = 0; }, Error::InvalidArgument},
+      {[](Config& c) { c.curve.b_kelvin = 999; }, Error::InvalidArgument},
+      {[](Config& c) { c.curve.b_kelvin = 8001; }, Error::InvalidArgument},
+      {[](Config& c) { c.curve.b_t2_mc = 25'000; }, Error::InvalidArgument},
+      {[](Config& c) { c.curve.b_t2_mc = -273'150; }, Error::InvalidArgument},
+      {[](Config& c) { c.curve.ref_temperature_mc = -273'150; }, Error::InvalidArgument},
+      {[](Config& c) { c.curve.r_tol_ppm = 500'001; }, Error::InvalidArgument},
+      {[](Config& c) { c.curve.b_tol_ppm = 500'001; }, Error::InvalidArgument},
+      {[](Config& c) { c.curve.curve_error_mc = ntc_thermistor::kMaxCurveErrorMc + 1U; },
+       Error::InvalidArgument},
+      {[](Config& c) { c.curve.sh_a_e15 = 1; }, Error::InvalidArgument},
+      {[](Config& c) { c.curve.sh_c_e15 = 1; }, Error::InvalidArgument},
+      {[](Config& c) { c.curve = ShCurve(); }, Error::Ok},
+      {[](Config& c) {
+         c.curve = ShCurve();
+         c.curve.r0_ohm = 10'000;
+       },
+       Error::InvalidArgument},
+      {[](Config& c) {
+         c.curve = ShCurve();
+         c.curve.b_kelvin = 3950;
+       },
+       Error::InvalidArgument},
+      {[](Config& c) {
+         c.curve = ShCurve();
+         c.curve.b_tol_ppm = 1;
+       },
+       Error::InvalidArgument},
+      {[](Config& c) {
+         c.curve = ShCurve();
+         c.curve.sh_a_e15 = ntc_thermistor::kMaxShAE15 + 1;
+       },
+       Error::InvalidArgument},
+      {[](Config& c) {
+         c.curve = ShCurve();
+         c.curve.sh_a_e15 = -ntc_thermistor::kMaxShAE15 - 1;
+       },
+       Error::InvalidArgument},
+      {[](Config& c) {
+         c.curve = ShCurve();
+         c.curve.sh_b_e15 = -1;
+       },
+       Error::InvalidArgument},
+      {[](Config& c) {
+         c.curve = ShCurve();
+         c.curve.sh_b_e15 = ntc_thermistor::kMaxShBE15 + 1;
+       },
+       Error::InvalidArgument},
+      {[](Config& c) {
+         c.curve = ShCurve();
+         c.curve.sh_c_e15 = ntc_thermistor::kMaxShCE15 + 1;
+       },
+       Error::InvalidArgument},
+      {[](Config& c) {
+         c.curve = ShCurve();
+         c.curve.sh_c_e15 = -ntc_thermistor::kMaxShCE15 - 1;
+       },
+       Error::InvalidArgument},
+      {[](Config& c) {
+         c.curve = ShCurve();
+         c.curve.sh_c_e15 = -1'000'000'000;
+       },
+       Error::InvalidArgument},
+      {[](Config& c) {
+         c.curve = ShCurve();
+         c.min_temperature_mc = ntc_thermistor::kNoMinTemperatureMc;
+       },
+       Error::InvalidArgument}};
+  int index = 0;
+  for (const Case& k : cases) {
+    Config c = TwoSamples();
+    k.edit(c);
+    if (ntc_thermistor::Validate(c) != k.expected) {
+      std::printf("    case %d\n", index);
+    }
+    CHECK_EQ(ntc_thermistor::Validate(c), k.expected);
+    ++index;
+  }
+}
+
+// Verifies: REQ-NTC-036
+TEST_CASE("Validate at run time: each rule of a table") {
+  const auto check = [](TablePoint first, TablePoint second) {
+    const TablePoint rows[2] = {first, second};
+    Config c{};
+    c.curve.table = rows;
+    return ntc_thermistor::Validate(c);
+  };
+  CHECK_EQ(check({2'000, 0}, {1'000, 1}), Error::Ok);
+  CHECK_EQ(check({2'000, 0}, {2'000, 1}), Error::InvalidArgument);
+  CHECK_EQ(check({2'000, 0}, {0, 1}), Error::InvalidArgument);
+  CHECK_EQ(check({0, 0}, {0, 1}), Error::InvalidArgument);
+  CHECK_EQ(check({2'000, 1}, {1'000, 1}), Error::InvalidArgument);
+  CHECK_EQ(check({2'000, -273'150}, {1'000, 1}), Error::InvalidArgument);
+  CHECK_EQ(check({4'000'000'001, 0}, {4'000'000'000, 1}), Error::InvalidArgument); // same logarithm
+  const TablePoint three[3] = {{3'000, 0}, {2'000, 0}, {1'000, 1}}; // wrong before the last row
+  Config early{};
+  early.curve.table = three;
+  CHECK_EQ(ntc_thermistor::Validate(early), Error::InvalidArgument);
+  Config both{};
+  both.curve = ntc_thermistor::presets::kTdkNtcg163jf103ft1s;
+  both.curve.sh_b_e15 = 1;
+  CHECK_EQ(ntc_thermistor::Validate(both), Error::InvalidArgument);
+}
+
+// Verifies: REQ-NTC-017, REQ-NTC-042, REQ-NTC-043, REQ-NTC-047
+TEST_CASE("The guards of the arithmetic hold for values that no valid configuration gives") {
+  namespace detail = ntc_thermistor::detail;
+  constexpr uint64_t kMost = std::numeric_limits<uint64_t>::max();
+  constexpr int32_t kTop = std::numeric_limits<int32_t>::max();
+  constexpr int32_t kBottom = std::numeric_limits<int32_t>::min();
+  std::vector<uint64_t> v = {0U, 1U, 2U, kMost}; // run-time values: the compiler folds nothing
+  CHECK_EQ(detail::Ln16(v[0]), 0U);
+  CHECK_EQ(detail::DivRound(5, static_cast<int64_t>(v[0])), 0);
+  CHECK_EQ(detail::DivRoundU(5U, v[0]), 0U);
+  CHECK_EQ(detail::SatMul(v[3], v[2]), kMost);
+  CHECK_EQ(detail::SatMul(v[0], v[3]), 0U);
+  CHECK_EQ(detail::SatAdd(v[3], v[1]), kMost);
+  CHECK_EQ(detail::FineQuotient(v[1], v[0]), kMost);
+  CHECK_EQ(detail::ClampToInt32(int64_t{kTop} + 1), kTop);
+  CHECK_EQ(detail::ClampToInt32(int64_t{kBottom} - 1), kBottom);
+  const std::vector<TablePoint> same = {{5, 7}, {5, 9}};
+  CHECK_EQ(detail::Interpolate(same[0], same[1], 1'280U), 7); // no division by zero
+  // 1/T just above zero is a temperature beyond 32 bits: AboveRange, not a wrapped number.
+  ntc_thermistor::Curve sh = ShCurve();
+  sh.sh_a_e15 = 1;
+  CHECK_EQ(detail::ShTemperature(sh, 256U).error, Error::AboveRange);
+  ntc_thermistor::Curve beta{};
+  beta.r0_ohm = 10'000;
+  beta.b_kelvin = 1'000;
+  int beyond = 0;
+  for (uint64_t r = 89'000U; r < 90'000U; ++r) { // around 1/T = 0
+    const auto t = detail::BetaTemperature(beta, r);
+    beyond += (t.error == Error::AboveRange) ? 1 : 0;
+    CHECK(t.ok() || (t.error == Error::AboveRange));
+  }
+  CHECK(beyond > 0);
+  // The neighbours and the tolerance band of a reading at an end of the curve.
+  CHECK_EQ(detail::ClampedTemperature(beta, v[1]), kTop); // hotter than the equation reaches
+  CHECK(detail::ResistanceTerm(ntc_thermistor::presets::kTdkNtcg163jf103ft1s, v[1], 0, 500'000U) >
+        0U);
+  CHECK_EQ(detail::ShTemperature(ShCurve(), v[3]).value,
+           detail::ShTemperature(ShCurve(), detail::kShMaxFine).value);
+  Config c = TwoSamples();
+  CHECK_EQ(detail::NeighbourTerm(c, 0U, 0), 0U);
+  CHECK_EQ(detail::NeighbourTerm(c, 4'096U, 0), 0U);
+  c.adc_vref_mv = 5'000;
+  CHECK(detail::Ratiometric(c)); // only one of the two voltages
+  c.divider_supply_mv = 2'500;
+  CHECK(!detail::Ratiometric(c));
+  CHECK_EQ(detail::NeighbourTerm(c, 2'048U, 0), 0U); // the supply's own rail
+  c.adc_vref_mv = 20'000;
+  c.divider_supply_mv = 1; // no code at all below the supply's rail
+  CHECK_EQ(detail::RailTop(c), 0U);
+  CHECK_EQ(detail::ClassifyCode(c, 0U), Error::OpenCircuit);
+  c.divider_supply_mv = std::numeric_limits<uint32_t>::max();
+  c.series_ohm = 1;
+  CHECK_EQ(ntc_thermistor::SelfHeatingMicrowatts(c, 1U), std::numeric_limits<uint32_t>::max());
+  Config bad{};
+  CHECK_EQ(ntc_thermistor::Convert(bad, 2048).error, Error::InvalidArgument);
+  CHECK_EQ(ntc_thermistor::ConvertResistance(bad, 2048).error, Error::InvalidArgument);
+  std::vector<int32_t> t = {25'000, kTop, kBottom};
+  CHECK_EQ(ntc_thermistor::ToMilliKelvin(t[0]), 298'150);
+  CHECK_EQ(ntc_thermistor::ToMilliKelvin(t[1]), kTop);
+  CHECK_EQ(ntc_thermistor::ToMilliFahrenheit(t[0]), 77'000);
+  CHECK_EQ(ntc_thermistor::ToMilliFahrenheit(t[2]), kBottom);
 }
 
 // Verifies: REQ-NTC-040
@@ -472,11 +726,13 @@ TEST_CASE("The constructor and every member function are noexcept") {
 class QuietPort : public ntc_thermistor::AdcInterface<QuietPort> {
 public:
   uint32_t code = 2048;
+  int reads = 0;
   bool EnsureInitialized() noexcept {
     return true;
   }
   bool ReadRaw(uint8_t channel, uint32_t& out) noexcept {
     out = code + channel;
+    ++reads;
     return true;
   }
 };
@@ -502,6 +758,7 @@ TEST_CASE("A whole life of the driver, errors included, makes no heap allocation
   port.code = 1000;
   CHECK(sensor.Read().ok());
   CHECK_EQ(HeapCalls(), before + 1U);
+  CHECK_EQ(port.reads, 9); // two samples in each of four reads, one raw
 }
 
 } // namespace

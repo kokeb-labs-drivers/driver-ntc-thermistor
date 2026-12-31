@@ -31,45 +31,45 @@ tests run against a model written from the datasheet, so a pass says nothing abo
 | [REQ-NTC-007](#req-ntc-007) | 3 | not run |
 | [REQ-NTC-008](#req-ntc-008) | 5 | not run |
 | [REQ-NTC-009](#req-ntc-009) | 4 | not run |
-| [REQ-NTC-010](#req-ntc-010) | 3 | not run |
+| [REQ-NTC-010](#req-ntc-010) | 4 | not run |
 | [REQ-NTC-011](#req-ntc-011) | 7 | not run |
 | [REQ-NTC-012](#req-ntc-012) | 4 | not run |
 | [REQ-NTC-013](#req-ntc-013) | 11 | not run |
 | [REQ-NTC-014](#req-ntc-014) | 5 | not run |
 | [REQ-NTC-015](#req-ntc-015) | 2 | not run |
-| [REQ-NTC-016](#req-ntc-016) | 6 | not run |
-| [REQ-NTC-017](#req-ntc-017) | 5 | not run |
-| [REQ-NTC-018](#req-ntc-018) | 3 | not run |
-| [REQ-NTC-019](#req-ntc-019) | 3 | not run |
-| [REQ-NTC-020](#req-ntc-020) | 3 | not run |
-| [REQ-NTC-021](#req-ntc-021) | 1 | not run |
-| [REQ-NTC-022](#req-ntc-022) | 5 | not run |
-| [REQ-NTC-023](#req-ntc-023) | 3 | not run |
+| [REQ-NTC-016](#req-ntc-016) | 7 | not run |
+| [REQ-NTC-017](#req-ntc-017) | 6 | not run |
+| [REQ-NTC-018](#req-ntc-018) | 4 | not run |
+| [REQ-NTC-019](#req-ntc-019) | 4 | not run |
+| [REQ-NTC-020](#req-ntc-020) | 4 | not run |
+| [REQ-NTC-021](#req-ntc-021) | 2 | not run |
+| [REQ-NTC-022](#req-ntc-022) | 6 | not run |
+| [REQ-NTC-023](#req-ntc-023) | 4 | not run |
 | [REQ-NTC-024](#req-ntc-024) | 1 | not run |
-| [REQ-NTC-025](#req-ntc-025) | 5 | not run |
-| [REQ-NTC-026](#req-ntc-026) | 5 | not run |
+| [REQ-NTC-025](#req-ntc-025) | 6 | not run |
+| [REQ-NTC-026](#req-ntc-026) | 6 | not run |
 | [REQ-NTC-027](#req-ntc-027) | 1 | not run |
 | [REQ-NTC-028](#req-ntc-028) | 2 | not run |
 | [REQ-NTC-029](#req-ntc-029) | 8 | not run |
 | [REQ-NTC-030](#req-ntc-030) | 3 | not run |
 | [REQ-NTC-031](#req-ntc-031) | 4 | not run |
-| [REQ-NTC-032](#req-ntc-032) | 3 | not run |
-| [REQ-NTC-033](#req-ntc-033) | 4 | not run |
-| [REQ-NTC-034](#req-ntc-034) | 6 | not run |
-| [REQ-NTC-035](#req-ntc-035) | 3 | not run |
-| [REQ-NTC-036](#req-ntc-036) | 2 | not run |
+| [REQ-NTC-032](#req-ntc-032) | 4 | not run |
+| [REQ-NTC-033](#req-ntc-033) | 5 | not run |
+| [REQ-NTC-034](#req-ntc-034) | 7 | not run |
+| [REQ-NTC-035](#req-ntc-035) | 4 | not run |
+| [REQ-NTC-036](#req-ntc-036) | 3 | not run |
 | [REQ-NTC-037](#req-ntc-037) | 1 | not run |
-| [REQ-NTC-038](#req-ntc-038) | 2 | not run |
+| [REQ-NTC-038](#req-ntc-038) | 3 | not run |
 | [REQ-NTC-039](#req-ntc-039) | 4 | not run |
 | [REQ-NTC-040](#req-ntc-040) | 3 | not run |
 | [REQ-NTC-041](#req-ntc-041) | 4 | not run |
-| [REQ-NTC-042](#req-ntc-042) | 3 | not run |
-| [REQ-NTC-043](#req-ntc-043) | 1 | not run |
+| [REQ-NTC-042](#req-ntc-042) | 4 | not run |
+| [REQ-NTC-043](#req-ntc-043) | 2 | not run |
 | [REQ-NTC-044](#req-ntc-044) | 2 | not run |
 | [REQ-NTC-045](#req-ntc-045) | 10 | not run |
 | [REQ-NTC-046](#req-ntc-046) | 2 | not run |
-| [REQ-NTC-047](#req-ntc-047) | 7 | not run |
-| [REQ-NTC-048](#req-ntc-048) | 1 | not run |
+| [REQ-NTC-047](#req-ntc-047) | 9 | not run |
+| [REQ-NTC-048](#req-ntc-048) | 2 | not run |
 | [REQ-NTC-049](#req-ntc-049) | 3 | not run |
 | [REQ-NTC-050](#req-ntc-050) | 1 | not run |
 
@@ -238,6 +238,7 @@ Tests:
 - Noisy samples average out (`tests/test_ntc_thermistor.cpp`)
 - Read gives what Convert gives for the mean of its samples, in every field (`tests/test_contract.cpp`)
 - The mean rounds to nearest, ties up, at every sample count (`tests/test_ntc_thermistor.cpp`)
+- fuzz\_ntc\_thermistor\_corpus (`tests/fuzz/fuzz_ntc_thermistor.cpp`)
 
 ### REQ-NTC-011
 
@@ -362,6 +363,7 @@ Tests:
 - The table's ends: the end rows exactly, one ohm outside is out of range (`tests/test_ntc_thermistor.cpp`)
 - The window is inclusive at both ends, and the offset is added after it and saturates
   (`tests/test_ntc_thermistor.cpp`)
+- fuzz\_ntc\_thermistor\_corpus (`tests/fuzz/fuzz_ntc_thermistor.cpp`)
 
 ### REQ-NTC-017
 
@@ -380,6 +382,7 @@ Tests:
 - Beta mode: a resistance of zero ohms and one beyond 32 bits are range errors (`tests/test_ntc_thermistor.cpp`)
 - No wrap at the bounds: the 64-bit resistance equals a long-double check (`tests/test_model.cpp`)
 - Steinhart-Hart mode: an inverse that is not positive is AboveRange, not a number (`tests/test_curves.cpp`)
+- The guards of the arithmetic hold for values that no valid configuration gives (`tests/test_contract.cpp`)
 
 ### REQ-NTC-018
 
@@ -397,6 +400,7 @@ Tests:
 - Every code of a 12-bit and a 16-bit converter: zones in order, temperature monotone (`tests/test_model.cpp`)
 - The margins belong to the faults: they move the edges, a margin of 0 leaves only the rail
   (`tests/test_ntc_thermistor.cpp`)
+- fuzz\_ntc\_thermistor\_corpus (`tests/fuzz/fuzz_ntc_thermistor.cpp`)
 
 ### REQ-NTC-019
 
@@ -414,6 +418,7 @@ Tests:
 - Every code of a 12-bit and a 16-bit converter: zones in order, temperature monotone (`tests/test_model.cpp`)
 - The margins belong to the faults: they move the edges, a margin of 0 leaves only the rail
   (`tests/test_ntc_thermistor.cpp`)
+- fuzz\_ntc\_thermistor\_corpus (`tests/fuzz/fuzz_ntc_thermistor.cpp`)
 
 ### REQ-NTC-020
 
@@ -431,6 +436,7 @@ Tests:
   (`tests/test_ntc_thermistor.cpp`)
 - A reference above the supply: the open rail is the supply's, not the converter's (`tests/test_curves.cpp`)
 - documented: a reference above the supply lowers the highest reachable code (`tests/test_documented.cpp`)
+- fuzz\_ntc\_thermistor\_corpus (`tests/fuzz/fuzz_ntc_thermistor.cpp`)
 
 ### REQ-NTC-021
 
@@ -445,6 +451,7 @@ were seen. It is never averaged.
 Tests:
 
 - One sample at a rail is that rail's fault, never averaged into a temperature (`tests/test_ntc_thermistor.cpp`)
+- fuzz\_ntc\_thermistor\_corpus (`tests/fuzz/fuzz_ntc_thermistor.cpp`)
 
 ### REQ-NTC-022
 
@@ -463,6 +470,7 @@ Tests:
 - ReadRawCode reports a failed read and an out-of-scale code, and GetLastCode keeps it (`tests/test_bias.cpp`)
 - The divider is switched off after a failed read, a bad code, Unstable and a range error (`tests/test_bias.cpp`)
 - When more than one error applies, the documented first one is returned (`tests/test_contract.cpp`)
+- fuzz\_ntc\_thermistor\_corpus (`tests/fuzz/fuzz_ntc_thermistor.cpp`)
 
 ### REQ-NTC-023
 
@@ -478,6 +486,7 @@ Tests:
 - Every read error comes with a zero value, and the next read works (`tests/test_contract.cpp`)
 - Unstable exactly above the spread; 0 turns the check off (`tests/test_ntc_thermistor.cpp`)
 - documented: the spread limit is the largest accepted difference of the samples (`tests/test_documented.cpp`)
+- fuzz\_ntc\_thermistor\_corpus (`tests/fuzz/fuzz_ntc_thermistor.cpp`)
 
 ### REQ-NTC-024
 
@@ -511,6 +520,7 @@ Tests:
 - The first failed sample is Bus and no result; a sample at or above scale is CodeOutOfScale
   (`tests/test_ntc_thermistor.cpp`)
 - When more than one error applies, the documented first one is returned (`tests/test_contract.cpp`)
+- fuzz\_ntc\_thermistor\_corpus (`tests/fuzz/fuzz_ntc_thermistor.cpp`)
 
 ### REQ-NTC-026
 
@@ -529,6 +539,7 @@ Tests:
 - Result carries a value or an error, and a failed result carries a zero value (`tests/test_errors.cpp`)
 - The first failed sample is Bus and no result; a sample at or above scale is CodeOutOfScale
   (`tests/test_ntc_thermistor.cpp`)
+- fuzz\_ntc\_thermistor\_corpus (`tests/fuzz/fuzz_ntc_thermistor.cpp`)
 
 ### REQ-NTC-027
 
@@ -619,6 +630,7 @@ Tests:
 - ReadRawCode is one conversion in the bias sequence, with no averaging (`tests/test_bias.cpp`)
 - ReadRawCode reports a failed read and an out-of-scale code, and GetLastCode keeps it (`tests/test_bias.cpp`)
 - ReadRawCode returns a code at a rail, even with averaging and a spread limit set (`tests/test_contract.cpp`)
+- fuzz\_ntc\_thermistor\_corpus (`tests/fuzz/fuzz_ntc_thermistor.cpp`)
 
 ### REQ-NTC-033
 
@@ -634,6 +646,7 @@ Tests:
 - GetLastCode is the last sample of the last read (`tests/test_bias.cpp`)
 - ReadRawCode is one conversion in the bias sequence, with no averaging (`tests/test_bias.cpp`)
 - ReadRawCode reports a failed read and an out-of-scale code, and GetLastCode keeps it (`tests/test_bias.cpp`)
+- fuzz\_ntc\_thermistor\_corpus (`tests/fuzz/fuzz_ntc_thermistor.cpp`)
 
 ## Configuration
 
@@ -651,6 +664,7 @@ Tests:
 - A table of 1 or 257 rows, a rising resistance or a repeated temperature is refused (`tests/test_contract.cpp`)
 - A wait is capped: a 1 s wait is valid and a longer one is not (`tests/test_curves.cpp`)
 - Steinhart-Hart mode: the coefficients, the window and the other fields are checked (`tests/test_curves.cpp`)
+- Validate at run time: every field at its limit, and one step beyond it (`tests/test_contract.cpp`)
 - Validate is the same at run time as in the static\_asserts above (`tests/test_ntc_thermistor.cpp`)
 - documented: a separate reference and supply are 1 to 20000 mV each (`tests/test_documented.cpp`)
 - documented: divider and tolerance ranges include their ends (`tests/test_documented.cpp`)
@@ -670,6 +684,7 @@ change the result.
 Tests:
 
 - Steinhart-Hart mode: the coefficients, the window and the other fields are checked (`tests/test_curves.cpp`)
+- Validate at run time: every field at its limit, and one step beyond it (`tests/test_contract.cpp`)
 - Validate is the same at run time as in the static\_asserts above (`tests/test_ntc_thermistor.cpp`)
 - With a table, R0 and B are a description only: they change nothing (`tests/test_contract.cpp`)
 
@@ -686,6 +701,7 @@ A table has 2 to 256 rows, its resistance strictly falling and its temperature s
 Tests:
 
 - A table of 1 or 257 rows, a rising resistance or a repeated temperature is refused (`tests/test_contract.cpp`)
+- Validate at run time: each rule of a table (`tests/test_contract.cpp`)
 - Validate is the same at run time as in the static\_asserts above (`tests/test_ntc_thermistor.cpp`)
 
 ### REQ-NTC-037
@@ -713,6 +729,7 @@ Tests:
 
 - SetConfig makes no port call, and the next read uses all of the new configuration (`tests/test_contract.cpp`)
 - SetConfig validates first and keeps the old configuration on failure (`tests/test_ntc_thermistor.cpp`)
+- fuzz\_ntc\_thermistor\_corpus (`tests/fuzz/fuzz_ntc_thermistor.cpp`)
 
 ### REQ-NTC-039
 
@@ -772,6 +789,7 @@ Tests:
 - Convert validates the configuration first (`tests/test_ntc_thermistor.cpp`)
 - Pure: equal inputs give equal outputs, and two drivers do not interact (`tests/test_model.cpp`)
 - Read gives what Convert gives for the mean of its samples, in every field (`tests/test_contract.cpp`)
+- The guards of the arithmetic hold for values that no valid configuration gives (`tests/test_contract.cpp`)
 
 ### REQ-NTC-043
 
@@ -783,6 +801,7 @@ Tests:
 
 Tests:
 
+- The guards of the arithmetic hold for values that no valid configuration gives (`tests/test_contract.cpp`)
 - Unit conversions and the self-heating power (`tests/test_ntc_thermistor.cpp`)
 
 ### REQ-NTC-044
@@ -846,12 +865,14 @@ Tests:
 
 - No wrap at the bounds: the 64-bit resistance equals a long-double check (`tests/test_model.cpp`)
 - The bound is the sum of its terms, and saturates when they do not fit (`tests/test_contract.cpp`)
+- The guards of the arithmetic hold for values that no valid configuration gives (`tests/test_contract.cpp`)
 - The integer helpers: a zero divisor saturates, and a wide value clamps to 32 bits
   (`tests/test_ntc_thermistor.cpp`)
 - The offset saturates at the ends of the number range and never moves the window (`tests/test_contract.cpp`)
 - The uncertainty saturates and never wraps at the extremes (`tests/test_ntc_thermistor.cpp`)
 - documented: products, sums and differences saturate instead of wrapping (`tests/test_documented.cpp`)
 - documented: signed and unsigned division round to the nearest (`tests/test_documented.cpp`)
+- fuzz\_ntc\_thermistor\_corpus (`tests/fuzz/fuzz_ntc_thermistor.cpp`)
 
 ### REQ-NTC-048
 
@@ -864,6 +885,7 @@ and `Unsupported` never are.
 Tests:
 
 - Every driver-specific Error value is returned by some call, and six base values never (`tests/test_errors.cpp`)
+- fuzz\_ntc\_thermistor\_corpus (`tests/fuzz/fuzz_ntc_thermistor.cpp`)
 
 ### REQ-NTC-049
 

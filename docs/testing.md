@@ -77,8 +77,9 @@ looked at again. Results never go into the repository: the `Traceability` job re
 same run and keeps the matrix, per compiler, in the run's `traceability` artifact. The hardware column says "not run".
 For now the job only reports: a finding is a warning.
 
-[`tools/mutants/requirements.txt`](../tools/mutants/requirements.txt) shows that the tests can fail: it breaks the code in
-one or more ways per requirement, and for each break a test linked to that requirement failed (or its compile-time check), without the fuzzer.
+[`tools/mutants/requirements.txt`](../tools/mutants/requirements.txt) shows that the tests can fail: it breaks the code
+in one or more ways per requirement, and for each break a test linked to that requirement failed (or its compile-time
+check), without the fuzzer.
 
 ## Fuzz tests
 

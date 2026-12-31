@@ -42,10 +42,10 @@
  * `-DNTC_THERMISTOR_BUILD_FUZZERS=ON`), and as a plain executable that replays
  * the corpus in tests/fuzz/corpus/ as a CTest on any compiler.
  */
-// Verifies: REQ-NTC-002, REQ-NTC-004, REQ-NTC-005, REQ-NTC-006, REQ-NTC-008, REQ-NTC-009,
-// REQ-NTC-010 Verifies: REQ-NTC-016, REQ-NTC-018, REQ-NTC-019, REQ-NTC-020, REQ-NTC-021,
-// REQ-NTC-022, REQ-NTC-023 Verifies: REQ-NTC-025, REQ-NTC-026, REQ-NTC-032, REQ-NTC-033,
-// REQ-NTC-038, REQ-NTC-047, REQ-NTC-048
+// Verifies: REQ-NTC-002, REQ-NTC-004, REQ-NTC-005, REQ-NTC-006, REQ-NTC-008, REQ-NTC-009
+// Verifies: REQ-NTC-010, REQ-NTC-016, REQ-NTC-018, REQ-NTC-019, REQ-NTC-020, REQ-NTC-021
+// Verifies: REQ-NTC-022, REQ-NTC-023, REQ-NTC-025, REQ-NTC-026, REQ-NTC-032, REQ-NTC-033
+// Verifies: REQ-NTC-038, REQ-NTC-047, REQ-NTC-048
 #include <algorithm>
 #include <array>
 #include <cstddef>

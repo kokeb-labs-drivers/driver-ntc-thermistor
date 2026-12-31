@@ -56,10 +56,10 @@ public:
     return true;
   }
   bool Convert(uint8_t channel, uint32_t& mv) {
-    Advance(40.0);
+    advance(40.0);
     noise_ = (noise_ * 1'103'515'245U) + 12'345U;
     const double wobble = static_cast<double>((noise_ >> 16U) % 7U) - 3.0;
-    const double pin = (channel == kSupplyChannel) ? Supply() : node_mv_;
+    const double pin = (channel == kSupplyChannel) ? supplyMv() : node_mv_;
     const double read =
         (pin * gain) + ((channel == kSupplyChannel) ? supply_offset_mv : offset_mv) + wobble;
     mv = (read > 0.0) ? static_cast<uint32_t>(std::lround(read)) : 0U;
@@ -73,7 +73,7 @@ public:
     pulled_ = low && !pull_wire_open;
   }
   void DelayUs(uint32_t us) {
-    Advance(us);
+    advance(us);
   }
   [[nodiscard]] int64_t NowUs() const {
     return static_cast<int64_t>(time_us_);
@@ -129,26 +129,26 @@ public:
   }
 
 private:
-  [[nodiscard]] double Supply() const {
+  [[nodiscard]] double supplyMv() const {
     return on_ ? supply_on_mv : 0.0;
   }
-  [[nodiscard]] double Target() const {
+  [[nodiscard]] double targetMv() const {
     if (pulled_) {
       return 0.0;
     }
     if (wiring_ == BenchWiring::Nothing) {
-      return Supply();
+      return supplyMv();
     }
     const double kelvin = celsius_ + 273.15;
     const double r = (wiring_ == BenchWiring::Resistor)
                          ? 4'700.0
                          : r25 * std::exp(b * ((1.0 / kelvin) - (1.0 / 298.15)));
-    return Supply() * r / (r + series);
+    return supplyMv() * r / (r + series);
   }
-  void Advance(double us) {
+  void advance(double us) {
     time_us_ += us;
     const double tau = pulled_ ? 5.0 : tau_us; // the pin discharges the capacitor at once
-    node_mv_ += (Target() - node_mv_) * (1.0 - std::exp(-us / tau));
+    node_mv_ += (targetMv() - node_mv_) * (1.0 - std::exp(-us / tau));
   }
 
   BenchWiring wiring_ = BenchWiring::Thermistor;
