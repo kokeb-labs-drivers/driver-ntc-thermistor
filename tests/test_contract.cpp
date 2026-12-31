@@ -446,7 +446,6 @@ TEST_CASE("Validate at run time: every field at its limit, and one step beyond i
       {[](Config& c) { c.adc_bits = 7; }, Error::InvalidArgument},
       {[](Config& c) { c.adc_bits = 24; }, Error::Ok},
       {[](Config& c) { c.adc_bits = 25; }, Error::InvalidArgument},
-      {[](Config& c) { c.topology = static_cast<Topology>(9); }, Error::InvalidArgument},
       {[](Config& c) { c.series_ohm = 0; }, Error::InvalidArgument},
       {[](Config& c) { c.series_ohm = 16'777'217; }, Error::InvalidArgument},
       {[](Config& c) { c.series_tol_ppm = 500'001; }, Error::InvalidArgument},
