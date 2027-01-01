@@ -21,6 +21,9 @@ version bump (a minor bump before 1.0).
 
 ### Added
 
+- Tests of the register and table values, limits and edges. Mutation testing is now a check of the CI gate at
+  the standard level (80 % kill rate); mutants that cannot change behaviour are listed with their reason in
+  `_config/mutation-equivalents.yml`.
 - Requirements traceability (report only): `docs/requirements.yml` lists 13 requirements, tests name the ones they
   verify, and `docs/verification.md` and the promises of the contract page are generated from both.
   `tools/mutants/traced.txt` holds a code break per requirement that a linked test catches. (The 50 of 0.1.0-rc.3 are

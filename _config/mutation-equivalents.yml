@@ -1,0 +1,14 @@
+---
+# Mutants that cannot change what the unit tests observe, each with its reason (ci-tools ru-mutation,
+# `equivalents_file`). An id that no longer matches a mutant fails the run: remove it with the code.
+equivalent:
+  - id: m-83b47d7f8648
+    reason: "ntc_thermistor.hpp:38 bool-true: edits a compile-time constraint: every program that still compiles is unchanged; what it must reject is checked by tests/compile_fail, which the mutation run does not build"
+  - id: m-a1ed4b5bb168
+    reason: "ntc_thermistor.hpp:38 lcr-or: edits a compile-time constraint: every program that still compiles is unchanged; what it must reject is checked by tests/compile_fail, which the mutation run does not build"
+  - id: m-8125473f39c9
+    reason: "ntc_thermistor.hpp:47 lcr-or: edits a compile-time constraint: every program that still compiles is unchanged; what it must reject is checked by tests/compile_fail, which the mutation run does not build"
+  - id: m-73bfa4125c1f
+    reason: "ntc_thermistor_adc_interface.hpp:64 lcr-and: edits a compile-time constraint: every program that still compiles is unchanged; what it must reject is checked by tests/compile_fail, which the mutation run does not build"
+  - id: m-61c020a7d61e
+    reason: "ntc_thermistor_detail.hpp:100 lcr-and: edits a compile-time constraint: every program that still compiles is unchanged; what it must reject is checked by tests/compile_fail, which the mutation run does not build"
