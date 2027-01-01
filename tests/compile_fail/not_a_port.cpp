@@ -6,7 +6,6 @@
  *
  * EXPECT: Port
  */
-// Verifies: REQ-NTC-045
 #include "ntc_thermistor.hpp"
 #include "ntc_thermistor_presets.hpp"
 

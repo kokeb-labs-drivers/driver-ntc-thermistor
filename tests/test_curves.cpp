@@ -59,7 +59,7 @@ double NodeOhms(const Config& c, uint32_t code) {
                                               : (series * (1.0 - ratio) / ratio);
 }
 
-// Verifies: REQ-NTC-015
+// Verifies: REQ-NTC-057
 TEST_CASE("Steinhart-Hart mode follows the equation to 5 mK over -40 to 150 "
           "degC, both topologies") {
   for (const Topology topology : {Topology::NtcLowSide, Topology::NtcHighSide}) {
@@ -81,7 +81,7 @@ TEST_CASE("Steinhart-Hart mode follows the equation to 5 mK over -40 to 150 "
   }
 }
 
-// Verifies: REQ-NTC-015, REQ-NTC-016
+// Verifies: REQ-NTC-057, REQ-NTC-058
 TEST_CASE("Steinhart-Hart mode at the reference point and in the window") {
   Config c = ShConfig(Topology::NtcLowSide);
   const auto mid = ntc_thermistor::Convert(c, 32'768U); // R = series = 10 kOhm
@@ -95,7 +95,7 @@ TEST_CASE("Steinhart-Hart mode at the reference point and in the window") {
   CHECK(ntc_thermistor::Convert(c, 32'768U).error == Error::BelowRange);
 }
 
-// Verifies: REQ-NTC-017
+// Verifies: REQ-NTC-058
 TEST_CASE("Steinhart-Hart mode: an inverse that is not positive is AboveRange, "
           "not a number") {
   Config c = ShConfig(Topology::NtcLowSide);
@@ -104,7 +104,7 @@ TEST_CASE("Steinhart-Hart mode: an inverse that is not positive is AboveRange, "
   CHECK(ntc_thermistor::Convert(c, 32'768U).error == Error::AboveRange);
 }
 
-// Verifies: REQ-NTC-034, REQ-NTC-035
+// Verifies: REQ-NTC-052
 TEST_CASE("Steinhart-Hart mode: the coefficients, the window and the other "
           "fields are checked") {
   Config ok = ShConfig(Topology::NtcLowSide);
@@ -155,7 +155,7 @@ TEST_CASE("Steinhart-Hart mode: the coefficients, the window and the other "
   CHECK(ntc_thermistor::Validate(c) == Error::InvalidArgument);
 }
 
-// Verifies: REQ-NTC-029
+// Verifies: REQ-NTC-059
 TEST_CASE("Steinhart-Hart mode: the bound has the resistance tolerance, the "
           "curve error and one code") {
   Config c = ShConfig(Topology::NtcLowSide);
@@ -171,7 +171,7 @@ TEST_CASE("Steinhart-Hart mode: the bound has the resistance tolerance, the "
   CHECK(with_tol.value.uncertainty_mc < base.value.uncertainty_mc + 300U);
 }
 
-// Verifies: REQ-NTC-029
+// Verifies: REQ-NTC-059
 TEST_CASE("A table's bound includes the tolerance of B: T |1/T - 1/T0| tol, at "
           "both ends") {
   Config c;
@@ -205,7 +205,7 @@ TEST_CASE("A table's bound includes the tolerance of B: T |1/T - 1/T0| tol, at "
   CHECK(at_ref.value.uncertainty_mc - at_ref_none.value.uncertainty_mc < 10U);
 }
 
-// Verifies: REQ-NTC-020
+// Verifies: REQ-NTC-055
 TEST_CASE("A reference above the supply: the open rail is the supply's, not "
           "the converter's") {
   Config c = ShConfig(Topology::NtcLowSide);
@@ -230,7 +230,7 @@ TEST_CASE("A reference above the supply: the open rail is the supply's, not "
   CHECK(ntc_thermistor::Convert(c, 4092U).error != Error::OpenCircuit);
 }
 
-// Verifies: REQ-NTC-016
+// Verifies: REQ-NTC-058
 TEST_CASE("Table ends are hard edges: the cold row is the last good resistance") {
   Config c;
   c.curve = ntc_thermistor::presets::kTdkNtcg163jf103ft1s;
@@ -245,7 +245,7 @@ TEST_CASE("Table ends are hard edges: the cold row is the last good resistance")
   CHECK(ntc_thermistor::Convert(c, 3'900U).error == Error::BelowRange);
 }
 
-// Verifies: REQ-NTC-034
+// Verifies: REQ-NTC-052
 TEST_CASE("A wait is capped: a 1 s wait is valid and a longer one is not") {
   Config c = ShConfig(Topology::NtcLowSide);
   c.sample_delay_us = ntc_thermistor::kMaxWaitUs;

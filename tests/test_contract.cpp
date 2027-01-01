@@ -77,7 +77,7 @@ void CheckResistance(Sensor& sensor, BiasPort& port, const std::vector<uint32_t>
   CHECK(r.ok() || (r.value == 0U));
 }
 
-// Verifies: REQ-NTC-005, REQ-NTC-026, REQ-NTC-033
+// Verifies: REQ-NTC-051, REQ-NTC-060, REQ-NTC-062
 TEST_CASE("Before the start every read is NotInitialized with a zero value and no port call") {
   BiasPort port;
   Sensor sensor(port, TwoSamples());
@@ -91,7 +91,7 @@ TEST_CASE("Before the start every read is NotInitialized with a zero value and n
   CHECK(!sensor.IsInitialized());
 }
 
-// Verifies: REQ-NTC-003, REQ-NTC-006, REQ-NTC-025
+// Verifies: REQ-NTC-051, REQ-NTC-053, REQ-NTC-060
 TEST_CASE("A start that fails at either step is Bus, and the next one repeats both steps") {
   BiasPort port;
   Sensor sensor(port, TwoSamples());
@@ -112,7 +112,7 @@ TEST_CASE("A start that fails at either step is Bus, and the next one repeats bo
   CHECK(port.state.log[1].op == Op::BiasOff);
 }
 
-// Verifies: REQ-NTC-002, REQ-NTC-022, REQ-NTC-023, REQ-NTC-026, REQ-NTC-027, REQ-NTC-031
+// Verifies: REQ-NTC-051, REQ-NTC-054, REQ-NTC-060, REQ-NTC-062
 TEST_CASE("Every read error comes with a zero value, and the next read works") {
   BiasPort port;
   Sensor sensor(port, TwoSamples());
@@ -151,7 +151,7 @@ TEST_CASE("Every read error comes with a zero value, and the next read works") {
   CHECK_EQ(high.value, 0U);
 }
 
-// Verifies: REQ-NTC-008, REQ-NTC-022, REQ-NTC-024, REQ-NTC-025
+// Verifies: REQ-NTC-053, REQ-NTC-054, REQ-NTC-060
 TEST_CASE("When more than one error applies, the documented first one is returned") {
   BiasPort port;
   Config c = TwoSamples();
@@ -183,7 +183,7 @@ TEST_CASE("When more than one error applies, the documented first one is returne
   CHECK(port.state.log.back().op == Op::BiasOff); // still the last thing the driver tried
 }
 
-// Verifies: REQ-NTC-032
+// Verifies: REQ-NTC-062
 TEST_CASE("ReadRawCode returns a code at a rail, even with averaging and a spread limit set") {
   BiasPort port;
   Sensor sensor(port, TwoSamples());
@@ -198,7 +198,7 @@ TEST_CASE("ReadRawCode returns a code at a rail, even with averaging and a sprea
   }
 }
 
-// Verifies: REQ-NTC-038
+// Verifies: REQ-NTC-052
 TEST_CASE("SetConfig makes no port call, and the next read uses all of the new configuration") {
   BiasPort port;
   Sensor sensor(port, TwoSamples());
@@ -220,7 +220,7 @@ TEST_CASE("SetConfig makes no port call, and the next read uses all of the new c
   CHECK_EQ(sensor.ReadResistance().value, 30'000U); // high side: 10 kOhm * (1 - 1/4) / (1/4)
 }
 
-// Verifies: REQ-NTC-010, REQ-NTC-029, REQ-NTC-030, REQ-NTC-042
+// Verifies: REQ-NTC-054, REQ-NTC-059, REQ-NTC-062
 TEST_CASE("Read gives what Convert gives for the mean of its samples, in every field") {
   BiasPort port;
   Config c = TwoSamples();
@@ -242,7 +242,7 @@ TEST_CASE("Read gives what Convert gives for the mean of its samples, in every f
   }
 }
 
-// Verifies: REQ-NTC-011, REQ-NTC-012
+// Verifies: REQ-NTC-056
 TEST_CASE("The resistance is the divider's, to the ohm, on both sides and with two supplies") {
   struct Supplies {
     uint32_t supply_mv;
@@ -269,7 +269,7 @@ TEST_CASE("The resistance is the divider's, to the ohm, on both sides and with t
   }
 }
 
-// Verifies: REQ-NTC-014
+// Verifies: REQ-NTC-057
 TEST_CASE("Beta mode follows the equation to 5 mK over -40 to 150 degC") {
   for (const Part& p : ntc_thermistor_test::Parts()) {
     if (p.table_mode) {
@@ -289,7 +289,7 @@ TEST_CASE("Beta mode follows the equation to 5 mK over -40 to 150 degC") {
   }
 }
 
-// Verifies: REQ-NTC-013
+// Verifies: REQ-NTC-057
 TEST_CASE("Between two rows the temperature is linear in ln R") {
   static constexpr TablePoint kRows[3] = {{40'000, 0}, {10'000, 20'000}, {2'500, 60'000}};
   ntc_thermistor::Curve curve{};
@@ -304,7 +304,7 @@ TEST_CASE("Between two rows the temperature is linear in ln R") {
   CHECK_EQ(at(2'500), 60'000);
 }
 
-// Verifies: REQ-NTC-017
+// Verifies: REQ-NTC-058
 TEST_CASE("Beta mode: a resistance for which the equation gives no positive 1/T is AboveRange") {
   Config c = TwoSamples();
   c.curve.b_kelvin = ntc_thermistor::kMinBetaKelvin; // 1/T is zero at 350 ohm
@@ -315,7 +315,7 @@ TEST_CASE("Beta mode: a resistance for which the equation gives no positive 1/T 
   CHECK(ntc_thermistor::Convert(c, 300).ok()); // 790 ohm: 1/T is small, but positive
 }
 
-// Verifies: REQ-NTC-017
+// Verifies: REQ-NTC-058
 TEST_CASE("A resistance beyond 32 bits is BelowRange, also where the equation has a temperature") {
   Config c{};
   c.curve.r0_ohm = ntc_thermistor::kMaxR0Ohm; // 10 MOhm: -42 degC at the 22.9 GOhm below
@@ -332,7 +332,7 @@ TEST_CASE("A resistance beyond 32 bits is BelowRange, also where the equation ha
   CHECK(ntc_thermistor::Convert(c, 4000).ok()); // 0.7 GOhm fits
 }
 
-// Verifies: REQ-NTC-016, REQ-NTC-028, REQ-NTC-047
+// Verifies: REQ-NTC-058, REQ-NTC-061
 TEST_CASE("The offset saturates at the ends of the number range and never moves the window") {
   static constexpr int32_t kTop = std::numeric_limits<int32_t>::max();
   static constexpr TablePoint kRows[2] = {{20'000, 0}, {10'000, kTop}};
@@ -352,7 +352,7 @@ TEST_CASE("The offset saturates at the ends of the number range and never moves 
   CHECK_EQ(ntc_thermistor::Convert(w, 2048).error, Error::BelowRange);
 }
 
-// Verifies: REQ-NTC-029, REQ-NTC-047
+// Verifies: REQ-NTC-059, REQ-NTC-061
 TEST_CASE("The bound is the sum of its terms, and saturates when they do not fit") {
   Config c = TwoSamples();
   const auto bound = [&c] {
@@ -386,7 +386,7 @@ TEST_CASE("The bound is the sum of its terms, and saturates when they do not fit
   CHECK_EQ(r.value.uncertainty_mc, std::numeric_limits<uint32_t>::max());
 }
 
-// Verifies: REQ-NTC-035
+// Verifies: REQ-NTC-052
 TEST_CASE("With a table, R0 and B are a description only: they change nothing") {
   Config c{};
   c.curve = ntc_thermistor::presets::kTdkNtcg163jf103ft1s;
@@ -402,7 +402,7 @@ TEST_CASE("With a table, R0 and B are a description only: they change nothing") 
   }
 }
 
-// Verifies: REQ-NTC-034, REQ-NTC-036
+// Verifies: REQ-NTC-052
 TEST_CASE("A table of 1 or 257 rows, a rising resistance or a repeated temperature is refused") {
   std::vector<TablePoint> rows;
   rows.reserve(257);
@@ -435,7 +435,7 @@ ntc_thermistor::Curve ShCurve() {
   return curve;
 }
 
-// Verifies: REQ-NTC-034, REQ-NTC-035
+// Verifies: REQ-NTC-052
 TEST_CASE("Validate at run time: every field at its limit, and one step beyond it") {
   struct Case {
     void (*edit)(Config&);
@@ -589,7 +589,7 @@ TEST_CASE("Validate at run time: every field at its limit, and one step beyond i
   }
 }
 
-// Verifies: REQ-NTC-036
+// Verifies: REQ-NTC-052
 TEST_CASE("Validate at run time: each rule of a table") {
   const auto check = [](TablePoint first, TablePoint second) {
     const TablePoint rows[2] = {first, second};
@@ -614,7 +614,7 @@ TEST_CASE("Validate at run time: each rule of a table") {
   CHECK_EQ(ntc_thermistor::Validate(both), Error::InvalidArgument);
 }
 
-// Verifies: REQ-NTC-017, REQ-NTC-042, REQ-NTC-043, REQ-NTC-047
+// Verifies: REQ-NTC-058, REQ-NTC-061, REQ-NTC-062
 TEST_CASE("The guards of the arithmetic hold for values that no valid configuration gives") {
   namespace detail = ntc_thermistor::detail;
   constexpr uint64_t kMost = std::numeric_limits<uint64_t>::max();
@@ -677,7 +677,7 @@ TEST_CASE("The guards of the arithmetic hold for values that no valid configurat
   CHECK_EQ(ntc_thermistor::ToMilliFahrenheit(t[2]), kBottom);
 }
 
-// Verifies: REQ-NTC-040
+// Verifies: REQ-NTC-052
 TEST_CASE("Config{} holds the defaults of the Configuration page") {
   const Config c{};
   CHECK(c.curve.table.empty());
@@ -708,7 +708,7 @@ TEST_CASE("Config{} holds the defaults of the Configuration page") {
   CHECK_EQ(ntc_thermistor::Validate(c), Error::InvalidArgument);
 }
 
-// Verifies: REQ-NTC-001, REQ-NTC-046
+// Verifies: REQ-NTC-051
 TEST_CASE("The constructor and every member function are noexcept") {
   CHECK((std::is_nothrow_constructible_v<Sensor, BiasPort&, const Config&>));
   CHECK(noexcept(std::declval<Sensor&>().EnsureInitialized()));
@@ -736,7 +736,6 @@ public:
   }
 };
 
-// Verifies: REQ-NTC-046
 TEST_CASE("A whole life of the driver, errors included, makes no heap allocation") {
   const std::size_t before = HeapCalls();
   ::operator delete(::operator new(1)); // the counter works

@@ -94,7 +94,6 @@ void RunScenarios() {
 
 } // namespace
 
-// Verifies: REQ-NTC-048
 TEST_CASE("Every driver-specific Error value is returned by some call, and six base values never") {
   RunScenarios();
   for (int v = 0; v < 256; ++v) {
@@ -120,7 +119,6 @@ TEST_CASE("Every driver-specific Error value is returned by some call, and six b
   }
 }
 
-// Verifies: REQ-NTC-050
 TEST_CASE("ToString names every enumerator and says Unknown for anything else") {
   struct Named {
     Error error;
@@ -150,7 +148,7 @@ TEST_CASE("ToString names every enumerator and says Unknown for anything else") 
   CHECK(std::strcmp(ntc_thermistor::ToString(static_cast<Error>(255)), "Unknown") == 0);
 }
 
-// Verifies: REQ-NTC-026
+// Verifies: REQ-NTC-060
 TEST_CASE("Result carries a value or an error, and a failed result carries a "
           "zero value") {
   const auto ok = ntc_thermistor::Result<uint32_t>::Success(7);
@@ -163,7 +161,6 @@ TEST_CASE("Result carries a value or an error, and a failed result carries a "
   CHECK(!vf.ok() && !static_cast<bool>(vf));
 }
 
-// Verifies: REQ-NTC-049
 TEST_CASE("The version getters agree with the version header") {
   CHECK(std::strcmp(ntc_thermistor::GetDriverVersion(), NTC_THERMISTOR_VERSION_STRING) == 0);
   CHECK_EQ(ntc_thermistor::GetDriverVersionMajor(),

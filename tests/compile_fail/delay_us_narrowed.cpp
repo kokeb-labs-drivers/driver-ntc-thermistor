@@ -8,7 +8,6 @@
  *
  * EXPECT: DelayUs hook must be
  */
-// Verifies: REQ-NTC-045
 #include <cstdint>
 
 #include "mock_ntc_thermistor.hpp"

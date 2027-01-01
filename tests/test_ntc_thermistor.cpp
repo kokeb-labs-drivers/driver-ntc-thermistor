@@ -253,7 +253,7 @@ static_assert(Validate(TableOf(kTwoRows.rows)) == Error::Ok);
 static_assert(Validate(TableOf(kMaxRows.rows)) == Error::Ok, "256 rows are the most");
 static_assert(Validate(TableOf(kTooMany.rows)) == Error::InvalidArgument);
 
-// Verifies: REQ-NTC-034, REQ-NTC-035, REQ-NTC-036, REQ-NTC-040
+// Verifies: REQ-NTC-052
 TEST_CASE("Validate is the same at run time as in the static_asserts above") {
   CHECK(Validate(BetaConfig()) == Error::Ok);
   CHECK(Validate(Config{}) == Error::InvalidArgument);
@@ -278,7 +278,7 @@ constexpr Config ThirdPart() {
 }
 static_assert(Validate(ThirdPart()) == Error::Ok, "a part is data: no preset, no driver change");
 
-// Verifies: REQ-NTC-011, REQ-NTC-014, REQ-NTC-030
+// Verifies: REQ-NTC-056, REQ-NTC-057, REQ-NTC-062
 TEST_CASE("A part with no preset works with the driver unchanged") {
   MinimalPort port;
   port.state.Fixed(2048);
@@ -290,7 +290,7 @@ TEST_CASE("A part with no preset works with the driver unchanged") {
   CHECK_EQ(r.value.resistance_ohm, 4700U);
 }
 
-// Verifies: REQ-NTC-041
+// Verifies: REQ-NTC-063
 TEST_CASE("Both presets validate in a Config, and read 25 degC at their R25") {
   for (const Config& cfg : {TableConfig(), BetaConfig()}) {
     const auto r =
@@ -307,7 +307,7 @@ TEST_CASE("Both presets validate in a Config, and read 25 degC at their R25") {
 // --- Lifecycle
 // ----------------------------------------------------------------------------------
 
-// Verifies: REQ-NTC-001, REQ-NTC-005
+// Verifies: REQ-NTC-051
 TEST_CASE("The constructor does no I/O; every call returns NotInitialized "
           "before the start") {
   MinimalPort port;
@@ -319,7 +319,7 @@ TEST_CASE("The constructor does no I/O; every call returns NotInitialized "
   CHECK(!sensor.IsInitialized());
 }
 
-// Verifies: REQ-NTC-004
+// Verifies: REQ-NTC-051
 TEST_CASE("EnsureInitialized brings the port up once, then returns Ok with no I/O") {
   MinimalPort port;
   ntc_thermistor::NtcThermistor<MinimalPort> sensor(port, BetaConfig());
@@ -332,7 +332,7 @@ TEST_CASE("EnsureInitialized brings the port up once, then returns Ok with no I/
   CHECK_EQ(port.state.log.size(), 1U);
 }
 
-// Verifies: REQ-NTC-002, REQ-NTC-006, REQ-NTC-025
+// Verifies: REQ-NTC-051, REQ-NTC-060
 TEST_CASE("An invalid configuration is InvalidArgument with no port call; a "
           "port failure is Bus") {
   MinimalPort port;
@@ -349,7 +349,7 @@ TEST_CASE("An invalid configuration is InvalidArgument with no port call; a "
   CHECK(sensor.EnsureInitialized().ok()); // the next call starts again
 }
 
-// Verifies: REQ-NTC-002
+// Verifies: REQ-NTC-051
 TEST_CASE("A configuration that needs a hook the port lacks is "
           "InvalidArgument, before any I/O") {
   MinimalPort port;
@@ -383,7 +383,7 @@ TEST_CASE("A configuration that needs a hook the port lacks is "
   CHECK(g.EnsureInitialized().ok());
 }
 
-// Verifies: REQ-NTC-038
+// Verifies: REQ-NTC-052
 TEST_CASE("SetConfig validates first and keeps the old configuration on failure") {
   MinimalPort port;
   ntc_thermistor::NtcThermistor<MinimalPort> sensor(port, BetaConfig());
@@ -410,7 +410,7 @@ TEST_CASE("SetConfig validates first and keeps the old configuration on failure"
 // --- Boundaries: codes, rows, window
 // -------------------------------------------------------------
 
-// Verifies: REQ-NTC-018, REQ-NTC-019, REQ-NTC-022
+// Verifies: REQ-NTC-054, REQ-NTC-055
 TEST_CASE("Codes at the rails: the exact fault for both topologies and several "
           "resolutions") {
   for (const uint8_t bits : std::array<uint8_t, 4>{8, 12, 16, 24}) {
@@ -439,7 +439,7 @@ TEST_CASE("Codes at the rails: the exact fault for both topologies and several "
   }
 }
 
-// Verifies: REQ-NTC-018, REQ-NTC-019
+// Verifies: REQ-NTC-055
 TEST_CASE("The margins belong to the faults: they move the edges, a margin of "
           "0 leaves only the rail") {
   for (const Topology topology : {Topology::NtcLowSide, Topology::NtcHighSide}) {
@@ -466,7 +466,7 @@ TEST_CASE("The margins belong to the faults: they move the edges, a margin of "
   }
 }
 
-// Verifies: REQ-NTC-020
+// Verifies: REQ-NTC-055
 TEST_CASE("A reference above the supply: a node the supply cannot reach is the "
           "high-rail fault") {
   Config c = BetaConfig();
@@ -479,7 +479,7 @@ TEST_CASE("A reference above the supply: a node the supply cannot reach is the "
   CHECK_EQ(ntc_thermistor::Convert(c, 3200).error, Error::ShortCircuit);
 }
 
-// Verifies: REQ-NTC-013, REQ-NTC-016
+// Verifies: REQ-NTC-057, REQ-NTC-058
 TEST_CASE("The table's ends: the end rows exactly, one ohm outside is out of range") {
   const auto& rows = presets::kTdkNtcg163jf103ft1sRows;
   Config c = TableConfig();
@@ -499,7 +499,7 @@ TEST_CASE("The table's ends: the end rows exactly, one ohm outside is out of ran
   CHECK(at(last.resistance_ohm + 1U, 2048).ok());
 }
 
-// Verifies: REQ-NTC-016, REQ-NTC-028
+// Verifies: REQ-NTC-058
 TEST_CASE("The window is inclusive at both ends, and the offset is added after "
           "it and saturates") {
   Config c = TableConfig();
@@ -533,7 +533,7 @@ TEST_CASE("The window is inclusive at both ends, and the offset is added after "
   CHECK_EQ(ntc_thermistor::detail::SaturatingAdd(-1, 1), 0);
 }
 
-// Verifies: REQ-NTC-017
+// Verifies: REQ-NTC-058
 TEST_CASE("Beta mode: a resistance of zero ohms and one beyond 32 bits are range errors") {
   Config c = BetaConfig();
   c.min_temperature_mc = -273'000;
@@ -562,13 +562,13 @@ TEST_CASE("Beta mode: a resistance of zero ohms and one beyond 32 bits are range
   CHECK_EQ(ntc_thermistor::detail::CurveTemperature(z.curve, 0).error, Error::AboveRange);
 }
 
-// Verifies: REQ-NTC-042
+// Verifies: REQ-NTC-062
 TEST_CASE("Convert validates the configuration first") {
   CHECK_EQ(ntc_thermistor::Convert(Config{}, 2048).error, Error::InvalidArgument);
   CHECK_EQ(ntc_thermistor::ConvertResistance(Config{}, 2048).error, Error::InvalidArgument);
 }
 
-// Verifies: REQ-NTC-013
+// Verifies: REQ-NTC-057
 TEST_CASE("The interpolation tolerates rows whose logarithms agree: it returns "
           "the colder row") {
   const ntc_thermistor::TablePoint a{1'000'000'000, -10'000};
@@ -580,7 +580,7 @@ TEST_CASE("The interpolation tolerates rows whose logarithms agree: it returns "
 // --- Reading, resistance
 // ------------------------------------------------------------------------
 
-// Verifies: REQ-NTC-030
+// Verifies: REQ-NTC-062
 TEST_CASE("Read returns the temperature, the resistance, the mean code and an "
           "uncertainty") {
   MinimalPort port;
@@ -599,7 +599,7 @@ TEST_CASE("Read returns the temperature, the resistance, the mean code and an "
   CHECK(sensor.GetConfig().curve.table.size() == 39U);
 }
 
-// Verifies: REQ-NTC-031
+// Verifies: REQ-NTC-062
 TEST_CASE("ReadResistance has no curve and no window: out-of-curve resistances "
           "read fine") {
   MinimalPort port;
@@ -621,7 +621,7 @@ TEST_CASE("ReadResistance has no curve and no window: out-of-curve resistances "
 // --- Averaging, spread
 // --------------------------------------------------------------------------
 
-// Verifies: REQ-NTC-010
+// Verifies: REQ-NTC-054
 TEST_CASE("The mean rounds to nearest, ties up, at every sample count") {
   for (uint8_t n = 1; n <= 16; ++n) {
     for (uint32_t extra = 0; extra <= n; ++extra) {
@@ -645,7 +645,7 @@ TEST_CASE("The mean rounds to nearest, ties up, at every sample count") {
   }
 }
 
-// Verifies: REQ-NTC-009
+// Verifies: REQ-NTC-054
 TEST_CASE("Samples are separated by sample_delay_us, n - 1 times, and every "
           "read uses the channel") {
   DelayPort port;
@@ -675,7 +675,7 @@ TEST_CASE("Samples are separated by sample_delay_us, n - 1 times, and every "
   CHECK_EQ(quiet.state.Count(Op::Delay), 0);
 }
 
-// Verifies: REQ-NTC-023
+// Verifies: REQ-NTC-054
 TEST_CASE("Unstable exactly above the spread; 0 turns the check off") {
   for (const uint32_t spread : {0U, 4U, 5U}) {
     DelayPort port;
@@ -714,7 +714,7 @@ Error AveragedError(const std::vector<uint32_t>& codes, Topology topology) {
   return r.error;
 }
 
-// Verifies: REQ-NTC-021, REQ-NTC-026, REQ-NTC-031
+// Verifies: REQ-NTC-055, REQ-NTC-060, REQ-NTC-062
 TEST_CASE("One sample at a rail is that rail's fault, never averaged into a temperature") {
   // A loose contact: three samples at 25 degC and one at the rail. The mean, 2560 or 1536, would
   // read as 14 or 37 degC.
@@ -734,7 +734,7 @@ TEST_CASE("One sample at a rail is that rail's fault, never averaged into a temp
   CHECK_EQ(AveragedError({4095, 0}, kHigh), Error::OpenCircuit);
 }
 
-// Verifies: REQ-NTC-009, REQ-NTC-025, REQ-NTC-026
+// Verifies: REQ-NTC-054, REQ-NTC-060
 TEST_CASE("The first failed sample is Bus and no result; a sample at or above "
           "scale is CodeOutOfScale") {
   DelayPort port;
@@ -756,7 +756,7 @@ TEST_CASE("The first failed sample is Bus and no result; a sample at or above "
   CHECK_EQ(scale.state.Count(Op::Read), 2);
 }
 
-// Verifies: REQ-NTC-010
+// Verifies: REQ-NTC-054
 TEST_CASE("Noisy samples average out") {
   DelayPort port;
   port.state.Fixed(2048);
@@ -773,7 +773,7 @@ TEST_CASE("Noisy samples average out") {
 // --- Uncertainty
 // --------------------------------------------------------------------------------
 
-// Verifies: REQ-NTC-029
+// Verifies: REQ-NTC-059
 TEST_CASE("With no tolerance declared the uncertainty is one converter code") {
   Config c = BetaConfig();
   const auto r = ntc_thermistor::Convert(c, 2048);
@@ -786,7 +786,7 @@ TEST_CASE("With no tolerance declared the uncertainty is one converter code") {
   CHECK(ntc_thermistor::Convert(c, 1U << 23U).value.uncertainty_mc <= 2U);
 }
 
-// Verifies: REQ-NTC-029
+// Verifies: REQ-NTC-059
 TEST_CASE("Declared tolerances raise the bound and it contains a perturbed part") {
   ntc_thermistor_test::Rng rng(77);
   Config c = BetaConfig();
@@ -830,7 +830,7 @@ TEST_CASE("Declared tolerances raise the bound and it contains a perturbed part"
   (void)ref;
 }
 
-// Verifies: REQ-NTC-029
+// Verifies: REQ-NTC-059
 TEST_CASE("The bound is not slack: it stays within 2x of the real worst case "
           "at the table's middle") {
   Config c = TableConfig();
@@ -844,7 +844,7 @@ TEST_CASE("The bound is not slack: it stays within 2x of the real worst case "
   CHECK(ntc_thermistor::Convert(none, 2048).value.uncertainty_mc < 60U);
 }
 
-// Verifies: REQ-NTC-029, REQ-NTC-047
+// Verifies: REQ-NTC-059, REQ-NTC-061
 TEST_CASE("The uncertainty saturates and never wraps at the extremes") {
   Config c = BetaConfig();
   c.curve.r_tol_ppm = 500'000;
@@ -873,7 +873,6 @@ TEST_CASE("The uncertainty saturates and never wraps at the extremes") {
 // --- Helpers
 // ------------------------------------------------------------------------------------
 
-// Verifies: REQ-NTC-043
 TEST_CASE("Unit conversions and the self-heating power") {
   CHECK_EQ(ntc_thermistor::ToMilliKelvin(25'000), 298'150);
   CHECK_EQ(ntc_thermistor::ToMilliKelvin(INT32_MAX), INT32_MAX);
@@ -899,7 +898,7 @@ TEST_CASE("Unit conversions and the self-heating power") {
            100'000'000U); // 20 V across 2 ohm: the part sees 20 V^2 / 4
 }
 
-// Verifies: REQ-NTC-001
+// Verifies: REQ-NTC-051
 TEST_CASE("GetConfig returns the configuration in use") {
   MinimalPort port;
   Config c = TableConfig();
@@ -908,7 +907,7 @@ TEST_CASE("GetConfig returns the configuration in use") {
   CHECK_EQ(sensor.GetConfig().adc_channel, 3);
 }
 
-// Verifies: REQ-NTC-047
+// Verifies: REQ-NTC-061
 TEST_CASE("The integer helpers: a zero divisor saturates, and a wide value "
           "clamps to 32 bits") {
   CHECK_EQ(ntc_thermistor::detail::FineQuotient(5, 0), ntc_thermistor::detail::kMaxU64);

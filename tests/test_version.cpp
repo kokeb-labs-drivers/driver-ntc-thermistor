@@ -10,8 +10,6 @@
  * against a probe header generated from the same template with version 9.8.7 (a
  * getter that returns a literal instead of reading the header fails there).
  */
-// Verifies: REQ-NTC-049 [ctest: ntc_thermistor_version]
-// Verifies: REQ-NTC-049 [ctest: ntc_thermistor_version_probe]
 #include <cstdio>
 #include <cstring>
 

@@ -8,7 +8,6 @@
  *
  * EXPECT: AdcPort
  */
-// Verifies: REQ-NTC-045
 #include <cstddef>
 #include <cstdint>
 

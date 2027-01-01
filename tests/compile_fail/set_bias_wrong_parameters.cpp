@@ -7,7 +7,6 @@
  *
  * EXPECT: SetBias hook must be
  */
-// Verifies: REQ-NTC-045
 #include <cstddef>
 #include <cstdint>
 
