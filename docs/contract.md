@@ -70,9 +70,9 @@ Each promise is a requirement with the tests that verify it: [Verification](veri
 
 ## Details behind the promises
 
-- **Which error wins** when more than one applies: a failed switch-on; a failed conversion or a code out of scale, at that
-  conversion; `Unstable`; a rail among several samples (`OpenCircuit` when both rails were seen); a failed switch-off; the
-  fault or the range of the mean.
+- **Which error wins** when more than one applies: a failed switch-on; a failed conversion or a code out of scale, at
+  that conversion; `Unstable`; a rail among several samples (`OpenCircuit` when both rails were seen); a failed
+  switch-off; the fault or the range of the mean.
 - **One curve** is a table, Steinhart-Hart coefficients, or R0 and B. Coefficients together with another curve, or an
   equation without a window, are refused. With a table, R0 and B may be set and do not change the result.
 - **A table** has 2 to 256 rows, its resistance strictly falling and its temperature strictly rising.
@@ -93,10 +93,12 @@ These belong to the board or the product. The driver cannot keep them and only d
 - **ADC error.** It is not corrected and not part of `uncertainty_mc`. The fault margins must be larger than it.
 - **Input range and source impedance.** The node stays inside the ADC's range, and the ADC accepts the divider's
   impedance.
-- **A collapsed divider supply** reads as a short with the thermistor on the low side. Measure the supply if that matters.
+- **A collapsed divider supply** reads as a short with the thermistor on the low side. Measure the supply if that
+  matters.
 - **A cut wire between the node and the ADC pin** floats and cannot be detected. Add a pull resistor at the pin.
 - **Self-heating** is the board's: `SelfHeatingMicrowatts()` gives the power, the mounting gives the rise.
-- **The declared part.** R, B, the series resistor and their tolerances describe what is fitted; the driver cannot check.
+- **The declared part.** R, B, the series resistor and their tolerances describe what is fitted; the driver cannot
+  check.
 
 The numbers and the reasons are on [Hardware](hardware.md) and [Limitations](limitations.md).
 
