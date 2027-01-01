@@ -97,7 +97,7 @@ TEST_CASE("Ln16 is within one unit (2^-16 neper) of std::log over 1 to 2^64 - "
   CHECK_EQ(ntc_thermistor::detail::Ln16(0), 0U);
 }
 
-// Verifies: REQ-NTC-041
+// Verifies: REQ-NTC-063
 TEST_CASE("The preset rows equal the model's own copy of the TDK table, row "
           "for row") {
   const auto& model = ntc_thermistor_test::TdkRows();
@@ -109,7 +109,7 @@ TEST_CASE("The preset rows equal the model's own copy of the TDK table, row "
   }
 }
 
-// Verifies: REQ-NTC-041
+// Verifies: REQ-NTC-063
 TEST_CASE("The rows of the TDK preset imply the B values the vendor lists, within 3 K") {
   const auto rows = ntc_thermistor::presets::kTdkNtcg163jf103ft1s.table;
   const auto find = [&rows](int celsius) {
@@ -131,7 +131,7 @@ TEST_CASE("The rows of the TDK preset imply the B values the vendor lists, withi
   }
 }
 
-// Verifies: REQ-NTC-041
+// Verifies: REQ-NTC-063
 TEST_CASE("The TDK preset carries the figures of the datasheet's Electrical Characteristics "
           "(Rev.3, p. 1) and its rows agree with the sheet's B values") {
   const ntc_thermistor::Curve& c = ntc_thermistor::presets::kTdkNtcg163jf103ft1s;
@@ -184,7 +184,7 @@ TEST_CASE("Every part's table is strictly monotone and valid") {
 // --- Exactness at the rows
 // ----------------------------------------------------------------------
 
-// Verifies: REQ-NTC-013
+// Verifies: REQ-NTC-057
 TEST_CASE("A code at a row's resistance returns the row's temperature, within "
           "one code") {
   for (const Part& p : Parts()) {
@@ -220,7 +220,7 @@ TEST_CASE("A code at a row's resistance returns the row's temperature, within "
   }
 }
 
-// Verifies: REQ-NTC-011, REQ-NTC-013
+// Verifies: REQ-NTC-056, REQ-NTC-057
 TEST_CASE("With a series resistor equal to a row's resistance the result is "
           "the row, to the "
           "milli-degree") {
@@ -259,7 +259,7 @@ Real Bound(const Part& p, const Reference& ref, const Divider& d, uint32_t code,
   return LsbKelvin(ref, d, code) + (2.0L * RoundingKelvin(ref, r)) + interp + 0.01L;
 }
 
-// Verifies: REQ-NTC-011, REQ-NTC-013, REQ-NTC-014
+// Verifies: REQ-NTC-056, REQ-NTC-057
 TEST_CASE("Convert follows the true curve of every part over its whole range, "
           "both topologies") {
   for (const Part& p : Parts()) {
@@ -301,7 +301,7 @@ TEST_CASE("Convert follows the true curve of every part over its whole range, "
   }
 }
 
-// Verifies: REQ-NTC-013
+// Verifies: REQ-NTC-057
 TEST_CASE("The TDK table part (P7) follows its monotone cubic between rows") {
   for (const Part& p : Parts()) {
     if (p.law != Law::Rows) {
@@ -360,7 +360,7 @@ Real WorstInterpolation(const Part& p, const Reference& ref) {
   return worst;
 }
 
-// Verifies: REQ-NTC-013
+// Verifies: REQ-NTC-057
 TEST_CASE("Interpolation error is within the pinned bound for the table parts "
           "(P4, P5, P7)") {
   for (const Part& p : Parts()) {
@@ -374,7 +374,7 @@ TEST_CASE("Interpolation error is within the pinned bound for the table parts "
   }
 }
 
-// Verifies: REQ-NTC-013
+// Verifies: REQ-NTC-057
 TEST_CASE("A table generated from a beta curve interpolates within 0.0013 "
           "step^2 + 0.003 K") {
   for (const Part& base : Parts()) {
@@ -392,7 +392,7 @@ TEST_CASE("A table generated from a beta curve interpolates within 0.0013 "
   }
 }
 
-// Verifies: REQ-NTC-013, REQ-NTC-014
+// Verifies: REQ-NTC-057
 TEST_CASE("Beta mode and a table generated from the same beta curve agree "
           "within the interpolation "
           "bound") {
@@ -481,7 +481,7 @@ void CheckSweep(const Part& p, uint32_t bits, Topology topology) {
   CHECK(ok_codes > 8);
 }
 
-// Verifies: REQ-NTC-016, REQ-NTC-018, REQ-NTC-019
+// Verifies: REQ-NTC-055, REQ-NTC-058
 TEST_CASE("Every code of a 12-bit and a 16-bit converter: zones in order, "
           "temperature monotone") {
   for (const Part& p : Parts()) {
@@ -492,7 +492,7 @@ TEST_CASE("Every code of a 12-bit and a 16-bit converter: zones in order, "
   }
 }
 
-// Verifies: REQ-NTC-011, REQ-NTC-013, REQ-NTC-014
+// Verifies: REQ-NTC-056, REQ-NTC-057
 TEST_CASE("Round trip: temperature to resistance to code to Convert, for 5000 "
           "random temperatures "
           "per part") {
@@ -536,7 +536,7 @@ TEST_CASE("Round trip: temperature to resistance to code to Convert, for 5000 "
   }
 }
 
-// Verifies: REQ-NTC-011
+// Verifies: REQ-NTC-056
 TEST_CASE("Symmetry: low-side code c and high-side code 2^bits - c give the "
           "same resistance within "
           "an ohm") {
@@ -562,7 +562,7 @@ TEST_CASE("Symmetry: low-side code c and high-side code 2^bits - c give the "
   }
 }
 
-// Verifies: REQ-NTC-012
+// Verifies: REQ-NTC-056
 TEST_CASE("Reference invariance: scaling the supply and the reference together "
           "changes nothing") {
   for (const Part& p : Parts()) {
@@ -588,7 +588,7 @@ TEST_CASE("Reference invariance: scaling the supply and the reference together "
   }
 }
 
-// Verifies: REQ-NTC-012
+// Verifies: REQ-NTC-056
 TEST_CASE("Separate supply and reference: 3.3 V on a 2.5 V reference, 5 V on a "
           "3.3 V reference") {
   struct Case {
@@ -638,7 +638,7 @@ TEST_CASE("Separate supply and reference: 3.3 V on a 2.5 V reference, 5 V on a "
   }
 }
 
-// Verifies: REQ-NTC-011, REQ-NTC-012, REQ-NTC-017, REQ-NTC-047
+// Verifies: REQ-NTC-056, REQ-NTC-058, REQ-NTC-061
 TEST_CASE("No wrap at the bounds: the 64-bit resistance equals a long-double check") {
   const Part& p = Parts()[0];
   for (const uint32_t bits : {8U, 24U}) {
@@ -675,7 +675,7 @@ TEST_CASE("No wrap at the bounds: the 64-bit resistance equals a long-double che
   }
 }
 
-// Verifies: REQ-NTC-042
+// Verifies: REQ-NTC-062
 TEST_CASE("Pure: equal inputs give equal outputs, and two drivers do not interact") {
   const Part& p = Parts()[3];
   Divider d;

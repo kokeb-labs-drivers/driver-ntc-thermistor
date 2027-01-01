@@ -56,12 +56,13 @@ tests assert are pinned numbers measured from the model (see [Conversion](conver
 
 **Requirements traced to host tests; not verified on hardware; not certified.**
 
-[`docs/requirements.yml`](requirements.yml) lists what the driver promises, one testable statement per entry with its
-source. Each entry is approved or proposed; the page says how many are approved. A test names the requirements it
-verifies in one comment line above it, and the code of a safety requirement names it too:
+[`docs/requirements.yml`](requirements.yml) lists what a user of the driver relies on, one testable promise per entry
+with its source; it is not a list of functions or tests. Each entry is approved or proposed; the page says how many are
+approved. A test names the requirements it verifies in one comment line above it, and the code of a safety requirement
+names it too:
 
 ```cpp
-// Verifies: REQ-NTC-021, REQ-NTC-026, REQ-NTC-031
+// Verifies: REQ-NTC-055, REQ-NTC-060, REQ-NTC-062
 TEST_CASE("One sample at a rail is that rail's fault, never averaged into a temperature") {
 ```
 
@@ -73,13 +74,14 @@ python3 ../ci-tools/tools/traceability/traceability.py write
 ```
 
 When a requirement changes its meaning, raise its `version`; every tag must then name the new one, so each test is
-looked at again. Results never go into the repository: the `Traceability` job reads them from the host tests of the
-same run and keeps the matrix, per compiler, in the run's `traceability` artifact. The hardware column says "not run".
-For now the job only reports: a finding is a warning.
+looked at again. A test of a detail, or of what every driver does, needs no tag. Results never go into the repository:
+the `Traceability` job reads them from the host tests of the same run and keeps the matrix, per compiler, in the run's
+`traceability` artifact. The hardware column says "not run". For now the job only reports: a finding is a warning.
 
 [`tools/mutants/traced.txt`](../tools/mutants/traced.txt) shows that the tests can fail: it breaks the code
 in one or more ways per requirement, and for each break a test linked to that requirement failed (or its compile-time
-check), without the fuzzer.
+check), without the fuzzer. The breaks at its end, with a name instead of an id, belong to no requirement; a test fails
+for each of them too.
 
 ## Fuzz tests
 
@@ -197,5 +199,5 @@ driver states how far it has been checked as a level, in `driver.yml` (`hardware
 
 The bench test is ready and **not yet run**: [Bench rig](bench-rig.md) has the wiring, the steps, the limits and the
 requirements that hardware cannot show. Its own logic is tested on the host against a model of the rig
-(`ntc_thermistor_bench_test_check`). The `hardware-validation` skill says what evidence each level needs and how to write
-the rig document. `tools/check_hardware.py` keeps the level, the badge and the evidence in step.
+(`ntc_thermistor_bench_test_check`). The `hardware-validation` skill says what evidence each level needs and how to
+write the rig document. `tools/check_hardware.py` keeps the level, the badge and the evidence in step.

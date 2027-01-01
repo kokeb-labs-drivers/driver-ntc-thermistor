@@ -8,6 +8,7 @@
  *
  * This checks the bench, not the driver: a bench that passes whatever is on it proves nothing.
  */
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -15,6 +16,7 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "bench_test.hpp"
 #include "esp32_ntc_thermistor_port.hpp"
@@ -51,6 +53,10 @@ public:
   std::set<std::string> skipped;  ///< Requirements with a SKIP line.
   std::string end;                ///< The last line.
   bool lines_ok = true;           ///< Every line is short plain text.
+  bool heap_unchanged = false;    ///< The heap note says so.
+
+  std::vector<std::string> passed_steps; ///< What each PASS line says.
+  std::vector<std::string> failed_steps; ///< What each FAIL line says.
 
   bool AdcUp() {
     return true;
@@ -116,6 +122,7 @@ public:
     const std::string_view text(line);
     lines_ok = lines_ok && text.size() < 199U && text.starts_with("BENCH ");
     end = line;
+    heap_unchanged = heap_unchanged || text.starts_with("BENCH NOTE free heap unchanged");
     if (text.substr(6, 8) != "REQ-NTC-") {
       return;
     }
@@ -125,6 +132,8 @@ public:
       skipped.insert(req);
     } else {
       (verdict == "PASS" ? passed : failed).insert(req);
+      (verdict == "PASS" ? passed_steps : failed_steps)
+          .emplace_back(text.substr(text.find(' ', 23) + 1)); // after "FAIL hw " or "FAIL mcu "
     }
   }
 
@@ -175,10 +184,16 @@ void Run(ModelBoard& board, const Config& config = Generic()) {
   CHECK(board.lines_ok);
 }
 
-/// Each of `reqs` has a FAIL line.
-void CheckFailed(const ModelBoard& board, std::initializer_list<const char*> reqs) {
-  for (const char* req : reqs) {
-    CHECK_EQ(board.failed.count(req), 1U);
+/// One of `texts` starts with `step`.
+bool Has(const std::vector<std::string>& texts, std::string_view step) {
+  return std::ranges::any_of(texts,
+                             [step](const std::string& text) { return text.starts_with(step); });
+}
+
+/// Each of `steps`, the start of a result's text, has a FAIL line.
+void CheckFailed(const ModelBoard& board, std::initializer_list<std::string_view> steps) {
+  for (const std::string_view step : steps) {
+    CHECK(Has(board.failed_steps, step));
   }
 }
 
@@ -196,13 +211,11 @@ TEST_CASE("Bench: a good thermistor on a good rig passes every step") {
     Run(board, c);
     CHECK(board.failed.empty());
     CHECK(board.skipped.empty());
-    std::set<std::string> all = {"001", "002", "003", "004", "005", "006", "007", "008",
-                                 "009", "010", "011", "012", "016", "018", "019", "020",
-                                 "021", "022", "023", "025", "026", "027", "028", "031",
-                                 "032", "033", "038", "042", "046"};
-    all.insert(table ? "013" : "014");
+    const std::set<std::string> all = {"051", "052", "053", "054", "055",
+                                       "056", "057", "058", "060", "062"};
     CHECK(board.passed == all);
-    CHECK(board.end.find("fail=0 skip=0") != std::string::npos);
+    CHECK(board.end.find("pass=38 fail=0 skip=0") != std::string::npos);
+    CHECK(board.heap_unchanged);
   }
 }
 
@@ -221,9 +234,12 @@ TEST_CASE("Bench: a skipped step is a SKIP line, never a PASS") {
   board.skip_everything = true;
   Run(board);
   CHECK(board.failed.empty());
-  for (const char* req : {"011", "014", "018", "020", "031"}) {
-    CHECK_EQ(board.skipped.count(req), 1U);
-    CHECK_EQ(board.passed.count(req), 0U);
+  const std::set<std::string> all = {"055", "056", "057", "062"};
+  CHECK(board.skipped == all);
+  for (const std::string_view step :
+       {"no thermistor, node ", "found at the supply's rail: ", "ReadResistance ", "a window of ",
+        "room: ", "ice bath: ", "warm water: "}) {
+    CHECK(!Has(board.passed_steps, step));
   }
 }
 
@@ -231,52 +247,53 @@ TEST_CASE("Bench: the wrong part or a reference that disagrees fails the tempera
   ModelBoard other; // a 10 kOhm part with a far lower B: right at 25 degC, wrong at the baths
   other.b = 3'100.0;
   Run(other);
-  CheckFailed(other, {"014"});
+  CheckFailed(other, {"ice bath: "});
   ModelBoard high; // a 15 kOhm part
   high.r25 = 15'000.0;
   Run(high);
-  CheckFailed(high, {"014"});
+  CheckFailed(high, {"room: "});
   ModelBoard reference;
   reference.reference_error_mc = 6'000;
   Run(reference);
-  CheckFailed(reference, {"014"});
+  CheckFailed(reference, {"room: ", "ice bath: ", "warm water: "});
 }
 
 TEST_CASE("Bench: a wrong series resistor or a bad ADC fails the known resistor") {
   ModelBoard series;
   series.series = 12'000.0;
   Run(series);
-  CheckFailed(series, {"011", "014"});
+  CheckFailed(series, {"ReadResistance ", "ice bath: "});
   ModelBoard adc;
   adc.offset_mv = 250.0;
   adc.supply_offset_mv = 250.0;
   Run(adc);
-  CheckFailed(adc, {"011"});
+  CheckFailed(adc, {"ReadResistance "});
 }
 
 TEST_CASE("Bench: a large capacitor at the node fails the settling step") {
   ModelBoard board;
   board.tau_us = 5'000.0;
   Run(board);
-  CheckFailed(board, {"007"});
+  CheckFailed(board, {"the node is within "});
 }
 
 TEST_CASE("Bench: a supply that does not switch off fails the switch-off steps") {
   ModelBoard board;
   board.supply_stuck_on = true;
   Run(board);
-  CheckFailed(board, {"003", "005", "008"});
+  CheckFailed(board, {"start with the divider on: ", "before the start: ", "after it: "});
 }
 
 TEST_CASE("Bench: a fault that is not made fails its step") {
   ModelBoard pull;
   pull.pull_wire_open = true;
   Run(pull);
-  CheckFailed(pull, {"019", "021", "023"});
+  CheckFailed(pull, {"node pulled to ground, node ", "every second sample pulled to ground, node ",
+                     "the same without a spread limit, node "});
   ModelBoard left;
   left.never_unplugged = true;
   Run(left);
-  CheckFailed(left, {"018"});
+  CheckFailed(left, {"no thermistor, node "});
 }
 
 TEST_CASE("Bench: no supply at all stops the test") {

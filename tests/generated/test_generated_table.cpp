@@ -38,7 +38,6 @@ Config MakeConfig() {
   return c;
 }
 
-// Verifies: REQ-NTC-044
 TEST_CASE("The generated table is valid and covers -40 to 150 degC") {
   const Config c = MakeConfig();
   CHECK(ntc_thermistor::Validate(c) == Error::Ok);
@@ -47,7 +46,6 @@ TEST_CASE("The generated table is valid and covers -40 to 150 degC") {
   CHECK_EQ(c.curve.table[38].temperature_mc, 150'000);
 }
 
-// Verifies: REQ-NTC-044
 TEST_CASE("Convert on the generated table follows the Steinhart-Hart equation") {
   const Config c = MakeConfig();
   double worst = 0.0;

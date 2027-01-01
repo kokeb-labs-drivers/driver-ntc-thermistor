@@ -90,7 +90,7 @@ inline constexpr std::array<TablePoint, 39> kTdkNtcg163jf103ft1sRows{{
  * mode. R25, B and both tolerances are from the datasheet's Electrical
  * Characteristics (Rev.3, p. 1); the rows are not (see the rows above).
  */
-// Implements: REQ-NTC-041
+// Implements: REQ-NTC-063
 inline constexpr Curve kTdkNtcg163jf103ft1s{
     .table = kTdkNtcg163jf103ft1sRows,
     .r0_ohm = 10'000,
@@ -106,7 +106,7 @@ inline constexpr Curve kTdkNtcg163jf103ft1s{
  * of probes and beads, not a datasheet claim. No tolerance is declared; read
  * your part's sheet and override.
  */
-// Implements: REQ-NTC-041
+// Implements: REQ-NTC-063
 inline constexpr Curve kGeneric10kB3950{
     .table = {},
     .r0_ohm = 10'000,

@@ -9,7 +9,6 @@
 #include "test_harness.hpp"
 
 #ifdef KCONFIG_SET
-// Verifies: REQ-NTC-039
 TEST_CASE("Kconfig values reach the Config") {
   constexpr ntc_thermistor::Config kCfg = ntc_thermistor::KconfigDefaults();
   CHECK_EQ(kCfg.adc_channel, 2);
@@ -25,7 +24,6 @@ TEST_CASE("Kconfig values reach the Config") {
   static_assert(ntc_thermistor::Validate(kCfg) == ntc_thermistor::Error::Ok);
 }
 #elif defined(KCONFIG_PRESET)
-// Verifies: REQ-NTC-039
 TEST_CASE("The menuconfig curve choice selects a preset") {
   constexpr ntc_thermistor::Config kCfg = ntc_thermistor::KconfigDefaults();
   CHECK_EQ(kCfg.curve.table.size(), 39U);
@@ -33,7 +31,6 @@ TEST_CASE("The menuconfig curve choice selects a preset") {
   CHECK(ntc_thermistor::Validate(kCfg) == ntc_thermistor::Error::Ok);
 }
 #elif defined(KCONFIG_GENERIC)
-// Verifies: REQ-NTC-039
 TEST_CASE("The menuconfig default curve is the generic preset; it needs the window of the menu") {
   ntc_thermistor::Config cfg = ntc_thermistor::KconfigDefaults();
   CHECK_EQ(cfg.curve.r0_ohm, 10'000U);
@@ -45,7 +42,7 @@ TEST_CASE("The menuconfig default curve is the generic preset; it needs the wind
   CHECK(ntc_thermistor::Validate(cfg) == ntc_thermistor::Error::Ok);
 }
 #else
-// Verifies: REQ-NTC-039, REQ-NTC-040
+// Verifies: REQ-NTC-052
 TEST_CASE("Without Kconfig, KconfigDefaults() equals Config{}: no part, so it "
           "is refused") {
   constexpr ntc_thermistor::Config kCfg = ntc_thermistor::KconfigDefaults();

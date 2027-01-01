@@ -53,7 +53,7 @@ std::string Sequence(const BiasPort& port, std::size_t from) {
   return s + kUnused;
 }
 
-// Verifies: REQ-NTC-003, REQ-NTC-007
+// Verifies: REQ-NTC-053
 TEST_CASE("Start-up switches the divider off; a read is on, settle, samples "
           "with delays, off") {
   BiasPort port;
@@ -67,7 +67,7 @@ TEST_CASE("Start-up switches the divider off; a read is on, settle, samples "
   CHECK_EQ(port.state.WaitedUs(), 300U);
 }
 
-// Verifies: REQ-NTC-008, REQ-NTC-022
+// Verifies: REQ-NTC-053, REQ-NTC-054
 TEST_CASE("The divider is switched off after a failed read, a bad code, "
           "Unstable and a range error") {
   struct Case {
@@ -100,7 +100,7 @@ TEST_CASE("The divider is switched off after a failed read, a bad code, "
   }
 }
 
-// Verifies: REQ-NTC-006, REQ-NTC-008, REQ-NTC-025
+// Verifies: REQ-NTC-051, REQ-NTC-053, REQ-NTC-060
 TEST_CASE("A failed bias switch is Bus and leaves the divider off") {
   BiasPort port;
   port.state.Fixed(2048);
@@ -128,7 +128,7 @@ TEST_CASE("A failed bias switch is Bus and leaves the divider off") {
   CHECK_EQ(s2.Read().error, Error::Bus);
 }
 
-// Verifies: REQ-NTC-007, REQ-NTC-031
+// Verifies: REQ-NTC-053, REQ-NTC-062
 TEST_CASE("ReadResistance uses the same bias sequence") {
   BiasPort port;
   port.state.Fixed(2048);
@@ -141,7 +141,7 @@ TEST_CASE("ReadResistance uses the same bias sequence") {
   CHECK(Sequence(port, before) == "bdrdrdrB");
 }
 
-// Verifies: REQ-NTC-007
+// Verifies: REQ-NTC-053
 TEST_CASE("settle_us 0 waits nothing between the switch and the first sample") {
   BiasPort port;
   port.state.Fixed(2048);
@@ -155,7 +155,7 @@ TEST_CASE("settle_us 0 waits nothing between the switch and the first sample") {
   CHECK(Sequence(port, before) == "brdrB");
 }
 
-// Verifies: REQ-NTC-005, REQ-NTC-032, REQ-NTC-033
+// Verifies: REQ-NTC-051, REQ-NTC-062
 TEST_CASE("ReadRawCode is one conversion in the bias sequence, with no averaging") {
   BiasPort port;
   port.state.codes = {1500, 1600, 1700};
@@ -172,7 +172,7 @@ TEST_CASE("ReadRawCode is one conversion in the bias sequence, with no averaging
   CHECK(Sequence(port, before) == "bdrB"); // settle, one sample, no delay between samples
 }
 
-// Verifies: REQ-NTC-008, REQ-NTC-022, REQ-NTC-032, REQ-NTC-033
+// Verifies: REQ-NTC-053, REQ-NTC-054, REQ-NTC-062
 TEST_CASE("ReadRawCode reports a failed read and an out-of-scale code, and "
           "GetLastCode keeps it") {
   BiasPort port;
@@ -190,7 +190,7 @@ TEST_CASE("ReadRawCode reports a failed read and an out-of-scale code, and "
   CHECK(port.state.log.back().op == Op::BiasOff);
 }
 
-// Verifies: REQ-NTC-033
+// Verifies: REQ-NTC-062
 TEST_CASE("GetLastCode is the last sample of the last read") {
   BiasPort port;
   port.state.codes = {1000, 1002, 1004};

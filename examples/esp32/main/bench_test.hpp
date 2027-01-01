@@ -172,7 +172,7 @@ public:
       Shorted();
       Temperatures();
     } else {
-      Skip({"003", "005", "007", "008", "014", "019", "021", "023"}, "no thermistor wired");
+      Skip({"051", "053", "054", "055", "057"}, "no thermistor wired");
     }
     Opened();
     KnownResistor();
@@ -248,7 +248,7 @@ private:
   bool Started(Sensor& sensor) noexcept {
     const Error error = sensor.EnsureInitialized().error;
     if (error != Error::Ok) {
-      Result("003", false, "hw", "the start says %s; steps left out", Name(error));
+      Result("051", false, "hw", "the start says %s; steps left out", Name(error));
     }
     return error == Error::Ok;
   }
@@ -259,12 +259,12 @@ private:
     record_ = BenchRecord{};
     Port port(board_, record_);
     Sensor sensor(port, config_);
-    Result("001", record_.calls == 0, "mcu", "constructor: %d port calls (0)", record_.calls);
+    Result("051", record_.calls == 0, "mcu", "constructor: %d port calls (0)", record_.calls);
     const bool silent = sensor.Read().error == Error::NotInitialized &&
                         sensor.ReadResistance().error == Error::NotInitialized &&
                         sensor.ReadRawCode().error == Error::NotInitialized && record_.calls == 0;
     const uint32_t before = SupplyAfterMv();
-    Result("005", silent && before < kSupplyOffMv, "hw",
+    Result("051", silent && before < kSupplyOffMv, "hw",
            "before the start: NotInitialized, supply node %lu mV (< %lu)", Uint(before),
            Uint(kSupplyOffMv));
 
@@ -272,7 +272,7 @@ private:
     bad.series_ohm = 0;
     Sensor invalid(port, bad);
     const Error refused = invalid.EnsureInitialized().error;
-    Result("002", refused == Error::InvalidArgument && record_.calls == 0, "mcu",
+    Result("051", refused == Error::InvalidArgument && record_.calls == 0, "mcu",
            "invalid configuration: %s, %d port calls (0)", Name(refused), record_.calls);
 
     record_.fail_start = true;
@@ -282,15 +282,15 @@ private:
     (void)board_.Supply(true); // the start must switch it off
     const Error started = sensor.EnsureInitialized().error;
     const uint32_t off = SupplyAfterMv();
-    Result("006", broken == Error::Bus && stayed && started == Error::Ok, "mcu",
+    Result("051", broken == Error::Bus && stayed && started == Error::Ok, "mcu",
            "the ADC start fails: %s, not initialised; the next start: %s", Name(broken),
            Name(started));
-    Result("003", started == Error::Ok && off < kSupplyOffMv, "hw",
+    Result("053", started == Error::Ok && off < kSupplyOffMv, "hw",
            "start with the divider on: %s, supply node %lu mV after it (< %lu)", Name(started),
            Uint(off), Uint(kSupplyOffMv));
     record_.Clear();
     const Error again = sensor.EnsureInitialized().error;
-    Result("004", again == Error::Ok && record_.calls == 0, "mcu",
+    Result("051", again == Error::Ok && record_.calls == 0, "mcu",
            "second start: %s, %d port calls (0)", Name(again), record_.calls);
   }
 
@@ -311,18 +311,18 @@ private:
     const uint32_t off = SupplyAfterMv();
     const int64_t waited = record_.first_us - record_.on_us;
     const int count = config_.sample_count;
-    Result("007", r.ok() && waited >= config_.settle_us, "mcu",
+    Result("053", r.ok() && waited >= config_.settle_us, "mcu",
            "a reading: %s, first conversion %ld us after the switch-on (>= %lu)", Name(r.error),
            Int(waited), Uint(config_.settle_us));
-    Result("008", r.ok() && off < kSupplyOffMv, "hw", "after it: supply node %lu mV (< %lu)",
+    Result("053", r.ok() && off < kSupplyOffMv, "hw", "after it: supply node %lu mV (< %lu)",
            Uint(off), Uint(kSupplyOffMv));
-    Result("009",
+    Result("054",
            record_.conversions == count && !record_.other_channel &&
                record_.shortest_gap_us >= config_.sample_delay_us,
            "mcu", "%d conversions (%d) on one channel, at least %ld us apart (>= %lu)",
            record_.conversions, count, Int(record_.shortest_gap_us), Uint(config_.sample_delay_us));
-    Result("046", heap_after == heap, "mcu", "free heap %lu bytes before a reading, %lu after",
-           Uint(heap), Uint(heap_after));
+    Line("BENCH NOTE free heap %s by a reading: %lu bytes before, %lu after",
+         (heap_after == heap) ? "unchanged" : "CHANGED", Uint(heap), Uint(heap_after));
 
     // The same reading worked out again in floating point, from the recorded conversions.
     double sum = 0.0;
@@ -330,22 +330,22 @@ private:
       sum += record_.codes.at(static_cast<std::size_t>(i));
     }
     const double mean = sum / count;
-    Result("010", r.ok() && std::fabs(r.value.code - mean) <= 0.5, "mcu",
+    Result("054", r.ok() && std::fabs(r.value.code - mean) <= 0.5, "mcu",
            "mean code %lu, from the conversions %.2f", Uint(r.value.code), mean);
     const double ohms = Ohms(r.value.code, supply_mv_, config_.series_ohm);
-    Result("012", r.ok() && std::fabs(r.value.resistance_ohm - ohms) <= 0.51, "mcu",
+    Result("056", r.ok() && std::fabs(r.value.resistance_ohm - ohms) <= 0.51, "mcu",
            "%lu ohm at %lu mV of %lu mV, in floating point %.2f", Uint(r.value.resistance_ohm),
            Uint(r.value.code), Uint(supply_mv_), ohms);
     const auto pure = ntc_thermistor::Convert(config_, r.value.code);
-    Result("042", r.ok() && pure.ok() && pure.value.temperature_mc == r.value.temperature_mc, "mcu",
+    Result("062", r.ok() && pure.ok() && pure.value.temperature_mc == r.value.temperature_mc, "mcu",
            "Read %ld mC, Convert of its code %ld mC", Int(r.value.temperature_mc),
            Int(pure.value.temperature_mc));
 
     record_.Clear();
     const auto raw = sensor.ReadRawCode();
-    Result("032", raw.ok() && record_.conversions == 1 && raw.value == record_.codes.at(0), "mcu",
+    Result("062", raw.ok() && record_.conversions == 1 && raw.value == record_.codes.at(0), "mcu",
            "ReadRawCode: %lu from %d conversion (1)", Uint(raw.value), record_.conversions);
-    Result("033", sensor.GetLastCode() == raw.value, "mcu", "GetLastCode: %lu (%lu)",
+    Result("062", sensor.GetLastCode() == raw.value, "mcu", "GetLastCode: %lu (%lu)",
            Uint(sensor.GetLastCode()), Uint(raw.value));
     OtherConfigurations(sensor, r.value.temperature_mc);
   }
@@ -374,7 +374,7 @@ private:
     }
     (void)board_.Supply(false);
     board_.DelayUs(kSupplyFallUs);
-    Result("007", settled <= config_.settle_us, "hw",
+    Result("053", settled <= config_.settle_us, "hw",
            "the node is within %lu mV of %ld mV after %ld us (<= %lu)", Uint(kSettledMv), Int(end),
            Int(settled), Uint(config_.settle_us));
   }
@@ -391,9 +391,9 @@ private:
     const int calls = record_.calls;
     const auto moved = sensor.Read();
     const long by = Int(int64_t{moved.value.temperature_mc} - now_mc);
-    Result("038", taken && refused == Error::InvalidArgument && calls == 0 && moved.ok(), "mcu",
+    Result("052", taken && refused == Error::InvalidArgument && calls == 0 && moved.ok(), "mcu",
            "SetConfig: valid Ok, invalid %s, %d port calls (0)", Name(refused), calls);
-    Result("028", moved.ok() && std::labs(by - 5'000) <= 1'000, "mcu",
+    Result("058", moved.ok() && std::labs(by - 5'000) <= 1'000, "mcu",
            "offset_mc 5000: the reading moved by %ld mC (within 1000)", by);
 
     c = config_;
@@ -405,7 +405,7 @@ private:
     c.max_temperature_mc = now_mc - 5'000;
     (void)sensor.SetConfig(c);
     const Error above = sensor.Read().error;
-    Result("016", below == Error::BelowRange && above == Error::AboveRange, "mcu",
+    Result("058", below == Error::BelowRange && above == Error::AboveRange, "mcu",
            "a window 5 degC above the reading: %s; 5 degC below: %s", Name(below), Name(above));
 
     c = config_;
@@ -414,7 +414,7 @@ private:
     c.short_margin_codes = 2;
     (void)sensor.SetConfig(c);
     const Error wide = sensor.Read().error;
-    Result("022", wide == Error::CodeOutOfScale, "mcu", "adc_bits 8 on a 12-bit port: %s",
+    Result("054", wide == Error::CodeOutOfScale, "mcu", "adc_bits 8 on a 12-bit port: %s",
            Name(wide));
   }
 
@@ -432,12 +432,12 @@ private:
     const auto failed = sensor.Read();
     const int made = record_.conversions;
     record_.fail_conversion = -1;
-    Result("025", failed.error == Error::Bus && made == 4, "mcu",
+    Result("060", failed.error == Error::Bus && made == 4, "mcu",
            "conversion 4 fails: %s after %d conversions (4)", Name(failed.error), made);
-    Result("026", !failed.ok() && Zero(failed.value), "mcu", "its value: %ld mC, %lu ohm (0, 0)",
+    Result("060", !failed.ok() && Zero(failed.value), "mcu", "its value: %ld mC, %lu ohm (0, 0)",
            Int(failed.value.temperature_mc), Uint(failed.value.resistance_ohm));
     const Error next = sensor.Read().error;
-    Result("027", sensor.IsInitialized() && next == Error::Ok, "mcu", "the next reading: %s",
+    Result("060", sensor.IsInitialized() && next == Error::Ok, "mcu", "the next reading: %s",
            Name(next));
     record_.fail_on = true;
     record_.Clear();
@@ -445,13 +445,13 @@ private:
     record_.fail_on = false;
     const bool off_after_on = record_.last_was_off && record_.conversions == 0;
     const uint32_t node = SupplyAfterMv();
-    Result("008", on == Error::Bus && off_after_on && node < kSupplyOffMv, "mcu",
+    Result("053", on == Error::Bus && off_after_on && node < kSupplyOffMv, "mcu",
            "the switch-on fails: %s, no conversion, supply node %lu mV (< %lu)", Name(on),
            Uint(node), Uint(kSupplyOffMv));
     record_.fail_off = true;
     const auto stuck = sensor.Read();
     record_.fail_off = false;
-    Result("025", stuck.error == Error::Bus && Zero(stuck.value), "mcu",
+    Result("060", stuck.error == Error::Bus && Zero(stuck.value), "mcu",
            "the switch-off fails: %s, %ld mC (0)", Name(stuck.error),
            Int(stuck.value.temperature_mc));
   }
@@ -474,35 +474,35 @@ private:
     Result(req, r.error == expected && Zero(r.value) && ohms.error == expected && ohms.value == 0U,
            "hw", "%s, node %lu and %lu mV: %s (%s)", what, Uint(first), Uint(second), Name(r.error),
            Name(expected));
-    Result("008", off < kSupplyOffMv, "hw", "%s: after it the supply node is at %lu mV (< %lu)",
+    Result("053", off < kSupplyOffMv, "hw", "%s: after it the supply node is at %lu mV (< %lu)",
            what, Uint(off), Uint(kSupplyOffMv));
   }
 
   void Shorted() noexcept {
     record_ = BenchRecord{};
     board_.PullNode(true);
-    Fault(config_, "node pulled to ground", Error::ShortCircuit, "019");
+    Fault(config_, "node pulled to ground", Error::ShortCircuit, "055");
     board_.PullNode(false);
     record_.loose = true;
-    Fault(config_, "every second sample pulled to ground", Error::Unstable, "023");
+    Fault(config_, "every second sample pulled to ground", Error::Unstable, "054");
     Config unchecked = config_;
     unchecked.max_spread_codes = 0;
-    Fault(unchecked, "the same without a spread limit", Error::ShortCircuit, "021");
+    Fault(unchecked, "the same without a spread limit", Error::ShortCircuit, "055");
     record_.loose = false;
     board_.PullNode(false);
   }
 
   void Opened() noexcept {
     if (!board_.Wire(BenchWiring::Nothing)) {
-      Skip({"018", "020"}, "no thermistor");
+      Skip({"055"}, "no thermistor");
       return;
     }
     record_ = BenchRecord{};
-    Fault(config_, "no thermistor", Error::OpenCircuit, "018");
+    Fault(config_, "no thermistor", Error::OpenCircuit, "055");
     // The ADC's full scale, 4096 mV, lies above the supply: only the supply's own rail finds it.
     const uint32_t top = (uint32_t{1} << config_.adc_bits) - config_.open_margin_codes;
     const uint32_t node = record_.codes.at(0);
-    Result("020", record_.conversions > 0 && node < top, "hw",
+    Result("055", record_.conversions > 0 && node < top, "hw",
            "found at the supply's rail: %lu mV, below the converter's own top at %lu", Uint(node),
            Uint(top));
   }
@@ -517,7 +517,7 @@ private:
   void KnownResistor() noexcept {
     int32_t meter = 0;
     if (!board_.Wire(BenchWiring::Resistor) || !board_.Ask(BenchQuestion::ResistorOhms, meter)) {
-      Skip({"011", "031"}, "known resistor");
+      Skip({"056", "062"}, "known resistor");
       return;
     }
     record_ = BenchRecord{};
@@ -536,7 +536,7 @@ private:
     const double high = Ohms(node + e, supply_mv_ - e, config_.series_ohm * (1.0 + s));
     const bool inside = r.ok() && node > e && (node + e) < (supply_mv_ - e) &&
                         meter * (1.0 + kMeterTol) >= low && meter * (1.0 - kMeterTol) <= high;
-    Result("011", inside, "hw", "ReadResistance %lu ohm: true value %.0f to %.0f, meter %ld +-1 %%",
+    Result("056", inside, "hw", "ReadResistance %lu ohm: true value %.0f to %.0f, meter %ld +-1 %%",
            Uint(r.value), low, high, Int(meter));
     // A resistance needs no temperature: the same value with a window that excludes it.
     Config c = config_;
@@ -545,7 +545,7 @@ private:
     (void)sensor.SetConfig(c);
     const Error outside = sensor.Read().error;
     const auto still = sensor.ReadResistance();
-    Result("031", outside != Error::Ok && still.ok(), "mcu",
+    Result("062", outside != Error::Ok && still.ok(), "mcu",
            "a window of 100 to 101 degC: Read %s, ReadResistance %s", Name(outside),
            Name(still.error));
   }
@@ -586,9 +586,8 @@ private:
 
   void Temperature(Sensor& sensor, BenchQuestion question, const char* where) noexcept {
     int32_t reference = 0;
-    const char* const req = config_.curve.table.empty() ? "014" : "013";
     if (!board_.Ask(question, reference)) {
-      Skip({req}, where);
+      Skip({"057"}, where);
       return;
     }
     const auto r = sensor.Read();
@@ -596,7 +595,7 @@ private:
     const auto part = static_cast<int32_t>(r.value.uncertainty_mc);
     const int32_t limit = part + adc + kReferenceErrorMc;
     const int32_t error = r.value.temperature_mc - reference;
-    Result(req, r.ok() && adc > 0 && std::abs(error) <= limit, "hw",
+    Result("057", r.ok() && adc > 0 && std::abs(error) <= limit, "hw",
            "%s: %s %ld mC, reference %ld: %ld (within %ld: declared %ld, ADC %ld, reference %ld)",
            where, Name(r.error), Int(r.value.temperature_mc), Int(reference), Int(error),
            Int(limit), Int(part), Int(adc), Int(kReferenceErrorMc));
