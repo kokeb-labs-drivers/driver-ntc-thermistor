@@ -82,7 +82,7 @@
     
       
     
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/plex-sans-400.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/kb-sans-400.woff2">
   <link rel="stylesheet" media="print" onload="this.media='all'" href="../assets/kokeb/fonts-2.css">
   <noscript><link rel="stylesheet" href="../assets/kokeb/fonts-2.css"></noscript>
 
@@ -1129,12 +1129,13 @@ affected API.</p>
 </ul>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Requirements traceability (report only): <code>docs/requirements.yml</code> lists 50 requirements, each test names the ones it
-  verifies, and <code>docs/verification.md</code> and the promises of the contract page are generated from both.
-  <code>tools/mutants/traced.txt</code> holds a code break per requirement that a linked test catches.</li>
+<li>Requirements traceability (report only): <code>docs/requirements.yml</code> lists 13 requirements, tests name the ones they
+  verify, and <code>docs/verification.md</code> and the promises of the contract page are generated from both.
+  <code>tools/mutants/traced.txt</code> holds a code break per requirement that a linked test catches. (The 50 of 0.1.0-rc.3 are
+  merged into these 13: REQ-NTC-001 to 050 are no longer used. No behaviour or test changed.)</li>
 <li>A bench test for a real thermistor (<code>ntc_thermistor_bench_test</code> for the ESP32-C6, <code>docs/bench-rig.md</code>): guided steps
-  and one PASS, FAIL or SKIP line per requirement. It is tested on the host against a model of the rig and not yet run on
-  hardware.</li>
+  and one PASS, FAIL or SKIP line per requirement. It is tested on the host against a model of the rig and not yet run
+  on hardware.</li>
 <li>First version: a generic driver for NTC thermistors read through a resistor divider into an ADC port.</li>
 <li><code>NtcThermistor&lt;Port&gt;</code> with <code>EnsureInitialized()</code>, <code>Read()</code>, <code>ReadResistance()</code>, <code>ReadRawCode()</code>, <code>GetLastCode()</code>,
     <code>SetConfig()</code> and <code>GetConfig()</code>; the port

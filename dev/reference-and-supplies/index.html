@@ -82,7 +82,7 @@
     
       
     
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/plex-sans-400.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/kb-sans-400.woff2">
   <link rel="stylesheet" media="print" onload="this.media='all'" href="../assets/kokeb/fonts-2.css">
   <noscript><link rel="stylesheet" href="../assets/kokeb/fonts-2.css"></noscript>
 
@@ -1211,7 +1211,7 @@ ratiometric divider.</p>
 <p>Some ADCs (for example a microcontroller ADC with attenuation) have a full scale that depends on a setting and a
 transfer curve that is not exactly straight. The driver takes a code and a full scale in millivolts: it does not
 calibrate. Either calibrate in the port (return a code scaled to the full scale), or declare the effective full scale
-from a measurement of your board. The <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/examples/esp32/README.md">ESP32 example</a> does the first: one code is one
+from a measurement of your board. The <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/29a5f52b74f232efd352d03ac5dd67d1b98ed849/examples/esp32/README.md">ESP32 example</a> does the first: one code is one
 calibrated millivolt.</p>
 <p>The error that is left is not in <code>uncertainty_mc</code>, and the fault margins must cover it. For the ESP32-C6 it is ±40 mV,
 about ±1.1 °C at 25 °C with a 10 kOhm divider on 3.3 V and B 3950.</p>

@@ -82,7 +82,7 @@
     
       
     
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/plex-sans-400.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/kb-sans-400.woff2">
   <link rel="stylesheet" media="print" onload="this.media='all'" href="../assets/kokeb/fonts-2.css">
   <noscript><link rel="stylesheet" href="../assets/kokeb/fonts-2.css"></noscript>
 
@@ -668,6 +668,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#details-behind-the-promises" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Details behind the promises
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#integration-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Integration notes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#depends-on" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -959,6 +981,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#details-behind-the-promises" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Details behind the promises
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#integration-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Integration notes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#depends-on" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1060,123 +1104,91 @@ this page states only what is specific to it.</p>
 
 <p><strong>Start</strong></p>
 <ul>
-<li>The constructor is <code>noexcept</code>, stores the configuration, makes no port call and cannot fail.
-  (<a href="../verification/#req-ntc-001">REQ-NTC-001</a>)</li>
-<li><code>EnsureInitialized()</code> first checks the configuration and that the port has the hooks it needs. If not, it returns
-  <code>InvalidArgument</code> with no port call. (<a href="../verification/#req-ntc-002">REQ-NTC-002</a>)</li>
-<li><code>EnsureInitialized()</code> brings the ADC up, then switches the divider off when the port has <code>SetBias()</code>, in that
-  order. (<a href="../verification/#req-ntc-003">REQ-NTC-003</a>)</li>
-<li>After a successful start, <code>EnsureInitialized()</code> returns <code>Ok</code> with no port call.
-  (<a href="../verification/#req-ntc-004">REQ-NTC-004</a>)</li>
-<li>Before a successful start every read returns <code>NotInitialized</code> with no port call. No call starts the driver as a
-  side effect. (<a href="../verification/#req-ntc-005">REQ-NTC-005</a>)</li>
-<li>A failed ADC bring-up or switch-off leaves the driver uninitialised. The next <code>EnsureInitialized()</code> starts again
-  from the beginning. (<a href="../verification/#req-ntc-006">REQ-NTC-006</a>)</li>
-</ul>
-<p><strong>Reading</strong></p>
-<ul>
-<li>With <code>SetBias()</code> a read switches the divider on, waits at least <code>settle_us</code>, converts, then switches it off, in
-  that order. (<a href="../verification/#req-ntc-007">REQ-NTC-007</a>)</li>
-<li>The last bias call of every read is a switch-off, whatever the read returns. After a failed switch-on no
-  conversion is made. (<a href="../verification/#req-ntc-008">REQ-NTC-008</a>)</li>
-<li>A read in which no conversion fails and no code is out of scale makes exactly <code>sample_count</code> conversions, all on
-  <code>adc_channel</code>, with a wait of <code>sample_delay_us</code> between two of them. It stops at the first that fails or is out of
-  scale. Nothing is retried. (<a href="../verification/#req-ntc-009">REQ-NTC-009</a>)</li>
-<li>The code of a reading is the mean of its samples, rounded to the nearest code, a half up.
-  (<a href="../verification/#req-ntc-010">REQ-NTC-010</a>)</li>
-<li>The resistance is the one the divider equation gives for the code, <code>Rs r / (1 - r)</code> with the thermistor on the low
-  side and <code>Rs (1 - r) / r</code> on the high side, rounded to an ohm. (<a href="../verification/#req-ntc-011">REQ-NTC-011</a>)</li>
-<li>With <code>adc_vref_mv</code> and <code>divider_supply_mv</code> set, <code>r</code> is <code>code / 2^adc_bits</code> times reference over supply. With both
-  0 it is <code>code / 2^adc_bits</code>. (<a href="../verification/#req-ntc-012">REQ-NTC-012</a>)</li>
-<li>In table mode a row's resistance gives the row's temperature exactly, and a resistance between two rows is
-  interpolated linearly in ln R. (<a href="../verification/#req-ntc-013">REQ-NTC-013</a>)</li>
-<li>In beta mode the temperature follows <code>1/T = 1/T0 + ln(R / R0) / B</code> within 5 mK from -40 to +150 degrees Celsius,
-  for B from 3100 to 4250. (<a href="../verification/#req-ntc-014">REQ-NTC-014</a>)</li>
-<li>In Steinhart-Hart mode the temperature follows <code>1/T = A + B ln R + C (ln R)^3</code> within 5 mK from -40 to +150
-  degrees Celsius, for the documented coefficients. (<a href="../verification/#req-ntc-015">REQ-NTC-015</a>)</li>
-<li>Nothing is extrapolated or clamped. Colder than the table or the window is <code>BelowRange</code>, hotter is <code>AboveRange</code>.
-  The ends belong to the range. (<a href="../verification/#req-ntc-016">REQ-NTC-016</a>)</li>
-<li>A resistance that does not fit 32 bits is <code>BelowRange</code>. The temperature of zero ohms, or of a resistance for which
-  the equation gives no positive <code>1/T</code>, is <code>AboveRange</code>. (<a href="../verification/#req-ntc-017">REQ-NTC-017</a>)</li>
-<li>A code within <code>open_margin_codes</code> of the open rail is <code>OpenCircuit</code>: the high rail with the thermistor on the low
-  side, the low rail otherwise. (<a href="../verification/#req-ntc-018">REQ-NTC-018</a>)</li>
-<li>A code within <code>short_margin_codes</code> of the short rail is <code>ShortCircuit</code>: the low rail with the thermistor on the
-  low side, the high rail otherwise. (<a href="../verification/#req-ntc-019">REQ-NTC-019</a>)</li>
-<li>With a reference above the divider's supply, the high rail is the highest code the supply can produce, not the
-  converter's top code. (<a href="../verification/#req-ntc-020">REQ-NTC-020</a>)</li>
-<li>With more than one sample, a single sample at a rail makes the reading that fault, <code>OpenCircuit</code> when both rails
-  were seen. It is never averaged. (<a href="../verification/#req-ntc-021">REQ-NTC-021</a>)</li>
-<li>A sample at or above 2^<code>adc_bits</code> is <code>CodeOutOfScale</code>. (<a href="../verification/#req-ntc-022">REQ-NTC-022</a>)</li>
-<li>Samples that differ by more than <code>max_spread_codes</code> are <code>Unstable</code>. With 0 the spread is not checked.
-  (<a href="../verification/#req-ntc-023">REQ-NTC-023</a>)</li>
-<li>When more than one error applies, the first of these is returned: a failed switch-on; a failed conversion or a
-  code out of scale, at that conversion; <code>Unstable</code>; a rail among several samples; a failed switch-off; the fault or
-  the range of the mean. (<a href="../verification/#req-ntc-024">REQ-NTC-024</a>)</li>
-<li>A failed ADC bring-up, conversion or bias write is returned as <code>Bus</code>, unless an earlier error of the same read is
-  returned. (<a href="../verification/#req-ntc-025">REQ-NTC-025</a>)</li>
-<li>A failed call returns the value zero, never a partial or an earlier reading.
-  (<a href="../verification/#req-ntc-026">REQ-NTC-026</a>)</li>
-<li>A failed read does not uninitialise the driver. The next read can succeed.
-  (<a href="../verification/#req-ntc-027">REQ-NTC-027</a>)</li>
-<li><code>offset_mc</code> is added to the temperature after the range check. The sum saturates.
-  (<a href="../verification/#req-ntc-028">REQ-NTC-028</a>)</li>
-<li><code>uncertainty_mc</code> is the linear sum of the declared tolerances of R, the series resistor and B, <code>curve_error_mc</code>
-  and one ADC code, at least 1. It saturates. A tolerance of 0 adds nothing.
-  (<a href="../verification/#req-ntc-029">REQ-NTC-029</a>)</li>
-<li><code>Read()</code> returns the temperature, the resistance, the mean code and the bound of the same samples.
-  (<a href="../verification/#req-ntc-030">REQ-NTC-030</a>)</li>
-<li><code>ReadResistance()</code> samples and checks the node as <code>Read()</code> does, but applies no curve and no window.
-  (<a href="../verification/#req-ntc-031">REQ-NTC-031</a>)</li>
-<li><code>ReadRawCode()</code> makes one conversion in the same bias sequence and returns its code, also one at a rail. Its only
-  errors are <code>NotInitialized</code>, <code>Bus</code> and <code>CodeOutOfScale</code>. (<a href="../verification/#req-ntc-032">REQ-NTC-032</a>)</li>
-<li><code>GetLastCode()</code> returns the last code the port gave in any read, also one out of scale, and 0 before the first. A
-  failed conversion leaves it as it was. It makes no port call. (<a href="../verification/#req-ntc-033">REQ-NTC-033</a>)</li>
+<li>Nothing reaches the port before <code>EnsureInitialized()</code>. It refuses an invalid configuration, or a port without a
+  hook the configuration needs, with <code>InvalidArgument</code> and no port call. Until it has succeeded every read returns
+  <code>NotInitialized</code>. A failed start can be repeated; after a successful one it returns <code>Ok</code> and does nothing.
+  (<a href="../verification/#req-ntc-051">REQ-NTC-051</a>)</li>
 </ul>
 <p><strong>Configuration</strong></p>
 <ul>
-<li><code>Validate()</code> accepts every field at its documented limits and returns <code>InvalidArgument</code> beyond them.
-  (<a href="../verification/#req-ntc-034">REQ-NTC-034</a>)</li>
-<li>A configuration describes one curve: a table, Steinhart-Hart coefficients, or R0 and B. No curve, coefficients
-  together with another curve, or an equation without a window is <code>InvalidArgument</code>. With a table, R0 and B do not
-  change the result. (<a href="../verification/#req-ntc-035">REQ-NTC-035</a>)</li>
-<li>A table has 2 to 256 rows, its resistance strictly falling and its temperature strictly rising. Any other table is
-  <code>InvalidArgument</code>. (<a href="../verification/#req-ntc-036">REQ-NTC-036</a>)</li>
-<li>A constant configuration can be checked at compile time, and an invalid one then does not compile.
-  (<a href="../verification/#req-ntc-037">REQ-NTC-037</a>)</li>
-<li><code>SetConfig()</code> makes no port call. A valid configuration is used by the next read. An invalid one returns
-  <code>InvalidArgument</code> and the old one stays. (<a href="../verification/#req-ntc-038">REQ-NTC-038</a>)</li>
-<li><code>KconfigDefaults()</code> returns the values set in menuconfig, and <code>Config{}</code> without Kconfig.
-  (<a href="../verification/#req-ntc-039">REQ-NTC-039</a>)</li>
-<li><code>Config{}</code> holds the defaults of the Configuration page and names no part, so it is refused.
-  (<a href="../verification/#req-ntc-040">REQ-NTC-040</a>)</li>
+<li>Only a valid configuration is ever used: every field within its documented limits, and one curve that is complete
+  and unambiguous. <code>Validate()</code> and <code>SetConfig()</code> return <code>InvalidArgument</code> for any other, and the one in use stays.
+  A constant configuration can be checked at compile time. (<a href="../verification/#req-ntc-052">REQ-NTC-052</a>)</li>
+</ul>
+<p><strong>Reading</strong></p>
+<ul>
+<li>With a <code>SetBias()</code> hook the divider is powered only during a read: switched on, given at least <code>settle_us</code>,
+  converted, then switched off, also when the read fails. A start leaves it off.
+  (<a href="../verification/#req-ntc-053">REQ-NTC-053</a>)</li>
+<li>A reading is the rounded mean of exactly <code>sample_count</code> conversions of <code>adc_channel</code>, at least <code>sample_delay_us</code>
+  apart. A code the ADC cannot have is <code>CodeOutOfScale</code>, and samples further apart than <code>max_spread_codes</code> are
+  <code>Unstable</code>. (<a href="../verification/#req-ntc-054">REQ-NTC-054</a>)</li>
+<li>An open or a shorted thermistor is <code>OpenCircuit</code> or <code>ShortCircuit</code>, never a temperature: with the thermistor on
+  either side of the divider, and with an ADC reference above the supply. The configured margins say how close to a
+  rail counts. One sample of several is enough, unless the spread limit already made the reading <code>Unstable</code>.
+  (<a href="../verification/#req-ntc-055">REQ-NTC-055</a>)</li>
+<li>The resistance is the one the divider equation gives for the code, rounded to an ohm, with the thermistor on
+  either side and with a supply that differs from the ADC's reference. (<a href="../verification/#req-ntc-056">REQ-NTC-056</a>)</li>
+<li>The temperature follows the configured curve. A table is exact at its rows and linear in ln R between them. The
+  beta equation (B from 3100 to 4250) and the Steinhart-Hart equation (the documented coefficients) are met within 5
+  mK from -40 to +150 degrees Celsius. (<a href="../verification/#req-ntc-057">REQ-NTC-057</a>)</li>
+<li>A reading colder than the table or the configured window is <code>BelowRange</code>, a hotter one <code>AboveRange</code>, also when the
+  resistance has no temperature at all. Nothing is extrapolated or clamped. <code>offset_mc</code> is added once, after this
+  check. (<a href="../verification/#req-ntc-058">REQ-NTC-058</a>)</li>
+<li><code>uncertainty_mc</code> is the linear sum of every tolerance the configuration declares (R, series resistor, B, curve)
+  and one ADC code, and is at least 1. (<a href="../verification/#req-ntc-059">REQ-NTC-059</a>)</li>
+<li>A call that fails returns its error and a value of zero, never a partial or an earlier reading. A failed port call
+  is <code>Bus</code> and is not retried. After a failed read the driver stays started, and the next read can succeed.
+  (<a href="../verification/#req-ntc-060">REQ-NTC-060</a>)</li>
+<li>No accepted configuration and no code makes the integer arithmetic overflow. A sum or product that does not fit
+  saturates. (<a href="../verification/#req-ntc-061">REQ-NTC-061</a>)</li>
+</ul>
+<p><strong>Diagnostics</strong></p>
+<ul>
+<li>The steps of a reading can be seen on their own. <code>Read()</code> also returns the mean code and the resistance behind its
+  temperature; <code>ReadResistance()</code> works without a curve's range, and <code>ReadRawCode()</code> and <code>GetLastCode()</code> also give a
+  code at a rail. <code>Convert()</code> and <code>ConvertResistance()</code> give for a code what the reads give for it.
+  (<a href="../verification/#req-ntc-062">REQ-NTC-062</a>)</li>
+</ul>
+<p><strong>Presets</strong></p>
+<ul>
 <li>The TDK preset holds R25, B25/85, their tolerances and the temperature range of the vendor's datasheet, and its
   rows give that B within the datasheet's 1 %. The generic preset is 10 kOhm, B 3950.
-  (<a href="../verification/#req-ntc-041">REQ-NTC-041</a>)</li>
-<li><code>Convert()</code> and <code>ConvertResistance()</code> check the configuration, then give for a code what <code>Read()</code> and
-  <code>ReadResistance()</code> give for that mean. They keep no state. (<a href="../verification/#req-ntc-042">REQ-NTC-042</a>)</li>
-<li><code>ToMilliKelvin()</code> adds 273.15 K, <code>ToMilliFahrenheit()</code> converts and rounds, and both saturate.
-  <code>SelfHeatingMicrowatts()</code> returns <code>Vs^2 Rn / (Rs + Rn)^2</code>, or 0 when the supply is not declared.
-  (<a href="../verification/#req-ntc-043">REQ-NTC-043</a>)</li>
-<li>A table made by <code>tools/ntc_table.py</code> from Steinhart-Hart coefficients passes <code>Validate()</code>, and <code>Convert()</code> on it
-  follows the equation within 0.06 K, for the documented 5 degree table.
-  (<a href="../verification/#req-ntc-044">REQ-NTC-044</a>)</li>
-</ul>
-<p><strong>Port and build</strong></p>
-<ul>
-<li>A port that lacks a required hook, or has a hook with another signature or without <code>noexcept</code>, does not compile.
-  (<a href="../verification/#req-ntc-045">REQ-NTC-045</a>)</li>
-<li>The driver uses no heap, exceptions or RTTI, and its constructor and member functions are <code>noexcept</code>.
-  (<a href="../verification/#req-ntc-046">REQ-NTC-046</a>)</li>
-<li>No accepted configuration and no code makes the integer arithmetic overflow. A sum or product that does not fit
-  saturates. (<a href="../verification/#req-ntc-047">REQ-NTC-047</a>)</li>
-<li>Each chip-specific error is returned by some call, and <code>Timeout</code>, <code>DeviceIdMismatch</code>, <code>Crc</code>, <code>Busy</code>, <code>DeviceFault</code>
-  and <code>Unsupported</code> never are. (<a href="../verification/#req-ntc-048">REQ-NTC-048</a>)</li>
-<li>The version getters return the version of the build system. (<a href="../verification/#req-ntc-049">REQ-NTC-049</a>)</li>
-<li><code>ToString()</code> returns each error's own name, and "Unknown" for a value that is no error.
-  (<a href="../verification/#req-ntc-050">REQ-NTC-050</a>)</li>
+  (<a href="../verification/#req-ntc-063">REQ-NTC-063</a>)</li>
 </ul>
 <!-- /requirements -->
 
+<h2 id="details-behind-the-promises">Details behind the promises<a class="headerlink" href="#details-behind-the-promises" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Which error wins</strong> when more than one applies: a failed switch-on; a failed conversion or a code out of scale, at
+  that conversion; <code>Unstable</code>; a rail among several samples (<code>OpenCircuit</code> when both rails were seen); a failed
+  switch-off; the fault or the range of the mean.</li>
+<li><strong>One curve</strong> is a table, Steinhart-Hart coefficients, or R0 and B. Coefficients together with another curve, or an
+  equation without a window, are refused. With a table, R0 and B may be set and do not change the result.</li>
+<li><strong>A table</strong> has 2 to 256 rows, its resistance strictly falling and its temperature strictly rising.</li>
+<li><strong>Limits without a number of their own.</strong> A resistance beyond 32 bits is <code>BelowRange</code>; zero ohms, or a resistance for
+  which the equation gives no positive <code>1/T</code>, is <code>AboveRange</code>. The ends of a table or window belong to the range.</li>
+<li><strong>Diagnostic reads.</strong> <code>ReadResistance()</code> samples and checks the node as <code>Read()</code> does, with no curve and no window.
+  <code>ReadRawCode()</code> makes one conversion; its only errors are <code>NotInitialized</code>, <code>Bus</code> and <code>CodeOutOfScale</code>.
+  <code>GetLastCode()</code> is the last code the port gave, also one out of scale, and 0 before the first.</li>
+</ul>
+<p>What every driver of the organisation does (a constructor that touches nothing, no heap or exceptions, a compile error
+for a wrong port hook, named errors, a version) is the standard's promise, tested here and not listed as a requirement.</p>
+<h2 id="integration-notes">Integration notes<a class="headerlink" href="#integration-notes" title="Permanent link">&para;</a></h2>
+<p>These belong to the board or the product. The driver cannot keep them and only documents them:</p>
+<ul>
+<li><strong>Settling.</strong> <code>settle_us</code> must be at least five time constants of the node, <code>(Rs || Rn) x C</code>, at the cold end.</li>
+<li><strong>ADC error.</strong> It is not corrected and not part of <code>uncertainty_mc</code>. The fault margins must be larger than it.</li>
+<li><strong>Input range and source impedance.</strong> The node stays inside the ADC's range, and the ADC accepts the divider's
+  impedance.</li>
+<li><strong>A collapsed divider supply</strong> reads as a short with the thermistor on the low side. Measure the supply if that
+  matters.</li>
+<li><strong>A cut wire between the node and the ADC pin</strong> floats and cannot be detected. Add a pull resistor at the pin.</li>
+<li><strong>Self-heating</strong> is the board's: <code>SelfHeatingMicrowatts()</code> gives the power, the mounting gives the rise.</li>
+<li><strong>The declared part.</strong> R, B, the series resistor and their tolerances describe what is fitted; the driver cannot
+  check.</li>
+</ul>
+<p>The numbers and the reasons are on <a href="../hardware/">Hardware</a> and <a href="../limitations/">Limitations</a>.</p>
 <h2 id="depends-on">Depends on<a class="headerlink" href="#depends-on" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

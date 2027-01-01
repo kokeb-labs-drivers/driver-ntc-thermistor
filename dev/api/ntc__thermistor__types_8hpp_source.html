@@ -161,7 +161,7 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>}</div>
 </div>
 <div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span> </div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span><span class="comment">// Implements: REQ-NTC-026</span></div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span><span class="comment">// Implements: REQ-NTC-060</span></div>
 <div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
 <div class="foldopen" id="foldopen00121" data-start="{" data-end="};">
 <div class="line"><a id="l00121" name="l00121"></a><span class="lineno"><a class="line" href="structntc__thermistor_1_1Result.html">  121</a></span><span class="keyword">struct </span>[[nodiscard]] <a class="code hl_struct" href="structntc__thermistor_1_1Result.html">Result</a> {</div>
@@ -312,7 +312,7 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span> </div>
 <div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span><span class="keyword">namespace </span>detail {</div>
 <div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span> </div>
-<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span><span class="comment">// Implements: REQ-NTC-036</span></div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span><span class="comment">// Implements: REQ-NTC-052</span></div>
 <div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>[[nodiscard]] <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> TableValid(std::span&lt;const TablePoint&gt; t) <span class="keyword">noexcept</span> {</div>
 <div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>  <span class="keyword">const</span> std::size_t rows = t.size();</div>
 <div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>  <span class="keywordflow">if</span> ((rows &lt; <a class="code hl_variable" href="group__ntc__thermistor__types.html#gad0a3c28f0166f6424ee749ebb03bbe07">kMinTableRows</a>) || (rows &gt; <a class="code hl_variable" href="group__ntc__thermistor__types.html#ga24c9990471259ff2a22140c4abd01c7b">kMaxTableRows</a>)) {</div>
@@ -330,7 +330,7 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>  <span class="keywordflow">return</span> ok;</div>
 <div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>}</div>
 <div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span> </div>
-<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span><span class="comment">// Implements: REQ-NTC-035</span></div>
+<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span><span class="comment">// Implements: REQ-NTC-052</span></div>
 <div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>[[nodiscard]] <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> WindowDeclared(<span class="keyword">const</span> Config&amp; config) <span class="keyword">noexcept</span> {</div>
 <div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>  <span class="keywordflow">return</span> (config.min_temperature_mc != <a class="code hl_variable" href="group__ntc__thermistor__types.html#ga4aadbcf1bc96999bae51182787bb5e2d">kNoMinTemperatureMc</a>) &amp;&amp;</div>
 <div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>         (config.max_temperature_mc != <a class="code hl_variable" href="group__ntc__thermistor__types.html#ga26d00510ec77d835cec4a7a8dd4078a2">kNoMaxTemperatureMc</a>) &amp;&amp;</div>
@@ -361,7 +361,7 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>  <span class="keywordflow">return</span> parameters &amp;&amp; WindowDeclared(config) &amp;&amp; NoShCoefficients(c);</div>
 <div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span>}</div>
 <div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span> </div>
-<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span><span class="comment">// Implements: REQ-NTC-035</span></div>
+<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span><span class="comment">// Implements: REQ-NTC-052</span></div>
 <div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>[[nodiscard]] <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> CurveValid(<span class="keyword">const</span> Config&amp; config) <span class="keyword">noexcept</span> {</div>
 <div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>  <span class="keyword">const</span> Curve&amp; c = config.curve;</div>
 <div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>  <span class="keyword">const</span> <span class="keywordtype">bool</span> common =</div>
@@ -404,7 +404,7 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span> </div>
 <div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>} <span class="comment">// namespace detail</span></div>
 <div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span> </div>
-<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span><span class="comment">// Implements: REQ-NTC-034</span></div>
+<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span><span class="comment">// Implements: REQ-NTC-052</span></div>
 <div class="foldopen" id="foldopen00440" data-start="{" data-end="}">
 <div class="line"><a id="l00440" name="l00440"></a><span class="lineno"><a class="line" href="group__ntc__thermistor__types.html#gaa91c15cad4336c1f63418c2be59fef32">  440</a></span>[[nodiscard]] <span class="keyword">constexpr</span> <a class="code hl_enumeration" href="group__ntc__thermistor__types.html#ga93cabcb6a6e557f4132d0f37f6a73ec8">Error</a> <a class="code hl_function" href="group__ntc__thermistor__types.html#gaa91c15cad4336c1f63418c2be59fef32">Validate</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structntc__thermistor_1_1Config.html">Config</a>&amp; config) <span class="keyword">noexcept</span> {</div>
 <div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span>  <span class="keyword">const</span> <span class="keywordtype">bool</span> ok =</div>

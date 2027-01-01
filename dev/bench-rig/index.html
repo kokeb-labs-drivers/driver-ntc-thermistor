@@ -82,7 +82,7 @@
     
       
     
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/plex-sans-400.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/kokeb/kb-sans-400.woff2">
   <link rel="stylesheet" media="print" onload="this.media='all'" href="../assets/kokeb/fonts-2.css">
   <noscript><link rel="stylesheet" href="../assets/kokeb/fonts-2.css"></noscript>
 
@@ -1441,7 +1441,7 @@ equation, scale or side of the divider, and <strong>not</strong> enough to prove
 measured numbers, so a tighter judgement is possible from it. Declare a part with larger tolerances in its <code>Curve</code>; the
 test uses 1 % only where the configuration declares none.</p>
 <h2 id="firmware">Firmware<a class="headerlink" href="#firmware" title="Permanent link">&para;</a></h2>
-<p><code>ntc_thermistor_bench_test</code> in <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/examples/esp32/README.md"><code>examples/esp32</code></a>, built with ESP-IDF v5.5. Commit first:
+<p><code>ntc_thermistor_bench_test</code> in <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/29a5f52b74f232efd352d03ac5dd67d1b98ed849/examples/esp32/README.md"><code>examples/esp32</code></a>, built with ESP-IDF v5.5. Commit first:
 the first log line carries the driver version and the commit, and a commit that ends in <code>-dirty</code> is no evidence.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>examples/esp32
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>.<span class="w"> </span><span class="nv">$IDF_PATH</span>/export.sh
@@ -1450,7 +1450,7 @@ the first log line carries the driver version and the commit, and a commit that 
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>idf.py<span class="w"> </span>build<span class="w"> </span>flash
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>idf.py<span class="w"> </span>monitor<span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>bench.log<span class="w">                                 </span><span class="c1"># keep the whole file</span>
 </span></code></pre></div>
-<p>The steps are in <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/b709266ca0f42d3819df54b44d70e6247558c8bd/examples/esp32/main/bench_test.hpp"><code>bench_test.hpp</code></a> and know nothing of ESP-IDF. The host test
+<p>The steps are in <a href="https://github.com/kokeb-labs-drivers/driver-ntc-thermistor/blob/29a5f52b74f232efd352d03ac5dd67d1b98ed849/examples/esp32/main/bench_test.hpp"><code>bench_test.hpp</code></a> and know nothing of ESP-IDF. The host test
 <code>ntc_thermistor_bench_test_check</code> runs the same steps against a model of the rig: a good thermistor passes all of them,
 and the wrong part, a wrong series resistor, an ADC outside its error, a reference that disagrees, a node that settles
 too slowly, a supply that does not switch off and a fault that is not made each fail the right ones.</p>
@@ -1459,8 +1459,8 @@ too slowly, a supply that does not switch off and a fault that is not made each 
 <code>SKIP</code>, never <code>PASS</code>. The last line counts them; the run is good when it says <code>fail=0</code>.</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>BENCH START driver=0.1.0 commit=&lt;commit&gt; r25=10000 b=3950 rows=0 target=esp32c6 idf=&lt;version&gt;
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>BENCH SUPPLY 3298 mV
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>BENCH REQ-NTC-018 PASS hw no thermistor, node 3295 and 3297 mV: OpenCircuit (OpenCircuit)
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>BENCH END pass=39 fail=0 skip=0
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>BENCH REQ-NTC-055 PASS hw no thermistor, node 3295 and 3297 mV: OpenCircuit (OpenCircuit)
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>BENCH END pass=38 fail=0 skip=0
 </span></code></pre></div>
 <p>(An example of the form, from the host model.)</p>
 <h3 id="shown-by-a-voltage-a-resistance-or-a-temperature-hw">Shown by a voltage, a resistance or a temperature (<code>hw</code>)<a class="headerlink" href="#shown-by-a-voltage-a-resistance-or-a-temperature-hw" title="Permanent link">&para;</a></h3>
@@ -1476,84 +1476,84 @@ too slowly, a supply that does not switch off and a fault that is not made each 
 </thead>
 <tbody>
 <tr>
-<td><a href="../verification/#req-ntc-003">003</a></td>
+<td><a href="../verification/#req-ntc-053">053</a></td>
 <td>A start with the divider switched on</td>
 <td><code>Ok</code>; supply node below 200 mV after it</td>
 <td></td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-005">005</a></td>
+<td><a href="../verification/#req-ntc-051">051</a></td>
 <td>Every reading call before the start</td>
 <td><code>NotInitialized</code>, no port call, supply node below 200 mV</td>
 <td></td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-007">007</a></td>
+<td><a href="../verification/#req-ntc-053">053</a></td>
 <td>Record the node every 50 µs after the switch-on</td>
 <td>Within 20 mV of its final value before <code>settle_us</code>, 5 ms</td>
 <td></td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-008">008</a></td>
+<td><a href="../verification/#req-ntc-053">053</a></td>
 <td>A reading, and each fault below</td>
 <td>Supply node below 200 mV, 100 ms later</td>
 <td></td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-011">011</a></td>
+<td><a href="../verification/#req-ntc-056">056</a></td>
 <td>The known resistor in the thermistor's place; type its measured value</td>
 <td>The value lies in the range that <code>ReadResistance()</code> and the errors below allow</td>
 <td></td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-013">013</a></td>
+<td><a href="../verification/#req-ntc-057">057</a></td>
 <td>Room, ice bath, warm water: thermistor and reference together for 5 minutes, then type the reference (a part declared as a table)</td>
 <td>Difference within the limit below</td>
 <td></td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-014">014</a></td>
+<td><a href="../verification/#req-ntc-057">057</a></td>
 <td>The same, for a part declared by R25 and B</td>
 <td>Difference within the limit below</td>
 <td></td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-018">018</a></td>
+<td><a href="../verification/#req-ntc-055">055</a></td>
 <td>Thermistor taken out</td>
 <td><code>OpenCircuit</code>, zero value</td>
 <td></td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-019">019</a></td>
+<td><a href="../verification/#req-ntc-055">055</a></td>
 <td>GPIO1 pulls the node to ground</td>
 <td><code>ShortCircuit</code>, zero value</td>
 <td></td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-020">020</a></td>
+<td><a href="../verification/#req-ntc-055">055</a></td>
 <td>Thermistor taken out</td>
 <td>Found at the supply's rail, below the converter's own top code</td>
 <td></td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-021">021</a></td>
+<td><a href="../verification/#req-ntc-055">055</a></td>
 <td>GPIO1 pulls the node to ground for every second sample, spread not checked</td>
 <td><code>ShortCircuit</code>, zero value</td>
 <td></td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-023">023</a></td>
+<td><a href="../verification/#req-ntc-054">054</a></td>
 <td>The same with a spread limit of 100 mV</td>
 <td><code>Unstable</code>, zero value</td>
 <td></td>
@@ -1564,7 +1564,7 @@ too slowly, a supply that does not switch off and a fault that is not made each 
 <h3 id="shown-by-the-drivers-calls-on-the-target-mcu">Shown by the driver's calls on the target (<code>mcu</code>)<a class="headerlink" href="#shown-by-the-drivers-calls-on-the-target-mcu" title="Permanent link">&para;</a></h3>
 <p>These run the driver's logic on the ESP32-C6 and count its port calls. They show that the target build behaves like the
 host build; they say nothing about the thermistor. A failing port call is simulated, because a working ADC does not fail
-on request.</p>
+on request. A <code>BENCH NOTE</code> line says whether a reading left the free heap unchanged; it belongs to no requirement.</p>
 <table>
 <thead>
 <tr>
@@ -1575,63 +1575,58 @@ on request.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="../verification/#req-ntc-001">001</a>, <a href="../verification/#req-ntc-002">002</a>, <a href="../verification/#req-ntc-004">004</a></td>
+<td><a href="../verification/#req-ntc-051">051</a></td>
 <td>No port call from the constructor, an invalid configuration or a second start</td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-006">006</a></td>
+<td><a href="../verification/#req-ntc-051">051</a></td>
 <td>A simulated failed ADC start is <code>Bus</code>, the driver stays uninitialised, and the next start works</td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-007">007</a>, <a href="../verification/#req-ntc-009">009</a></td>
+<td><a href="../verification/#req-ntc-053">053</a>, <a href="../verification/#req-ntc-054">054</a></td>
 <td>First conversion at least 5 ms after the switch-on; 16 conversions, on one channel, at least 200 µs apart</td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-008">008</a></td>
+<td><a href="../verification/#req-ntc-053">053</a></td>
 <td>A simulated failed switch-on is <code>Bus</code> with no conversion, and the divider is off after it</td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-010">010</a>, <a href="../verification/#req-ntc-012">012</a></td>
+<td><a href="../verification/#req-ntc-054">054</a>, <a href="../verification/#req-ntc-056">056</a></td>
 <td>The mean code and the resistance equal those worked out in floating point from the same conversions</td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-016">016</a>, <a href="../verification/#req-ntc-022">022</a></td>
+<td><a href="../verification/#req-ntc-058">058</a>, <a href="../verification/#req-ntc-054">054</a></td>
 <td>A window beside the reading gives <code>BelowRange</code> and <code>AboveRange</code>; a wrong <code>adc_bits</code> gives <code>CodeOutOfScale</code></td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-025">025</a>, <a href="../verification/#req-ntc-026">026</a>, <a href="../verification/#req-ntc-027">027</a></td>
+<td><a href="../verification/#req-ntc-060">060</a></td>
 <td>A simulated failed conversion or switch-off is <code>Bus</code> with a zero value, and the next reading works</td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-028">028</a>, <a href="../verification/#req-ntc-038">038</a></td>
+<td><a href="../verification/#req-ntc-058">058</a>, <a href="../verification/#req-ntc-052">052</a></td>
 <td><code>SetConfig()</code> makes no port call; a 5 °C offset moves the reading by 5 °C, within 1 °C of noise</td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-031">031</a></td>
+<td><a href="../verification/#req-ntc-062">062</a></td>
 <td><code>ReadResistance()</code> works where the window makes <code>Read()</code> fail</td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-032">032</a>, <a href="../verification/#req-ntc-033">033</a></td>
+<td><a href="../verification/#req-ntc-062">062</a></td>
 <td>One raw conversion, and the last code returned</td>
 <td>not run</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-042">042</a></td>
+<td><a href="../verification/#req-ntc-062">062</a></td>
 <td><code>Read()</code> equals <code>Convert()</code> of its mean code</td>
-<td>not run</td>
-</tr>
-<tr>
-<td><a href="../verification/#req-ntc-046">046</a></td>
-<td>The free heap is the same after a reading</td>
 <td>not run</td>
 </tr>
 </tbody>
@@ -1644,45 +1639,45 @@ pass.</p>
 <thead>
 <tr>
 <th>Requirement</th>
-<th>Why hardware cannot show it</th>
+<th>What hardware does not show, and why</th>
 <th>Proven by</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="../verification/#req-ntc-015">015</a></td>
-<td>The rig has no part declared by Steinhart-Hart coefficients</td>
-<td>Model, -40 to +150 °C</td>
-</tr>
-<tr>
-<td><a href="../verification/#req-ntc-017">017</a></td>
-<td>A resistance beyond 32 bits or of zero ohms cannot be wired</td>
-<td>Host tests at the limits</td>
-</tr>
-<tr>
-<td><a href="../verification/#req-ntc-024">024</a></td>
-<td>Two errors in one reading cannot be made on request</td>
-<td>Host tests</td>
-</tr>
-<tr>
-<td><a href="../verification/#req-ntc-029">029</a></td>
-<td>The bound is a sum of declared numbers; its use is seen in 013 and 014</td>
-<td>Host tests of each term</td>
-</tr>
-<tr>
-<td><a href="../verification/#req-ntc-030">030</a>, <a href="../verification/#req-ntc-034">034</a>, <a href="../verification/#req-ntc-035">035</a>, <a href="../verification/#req-ntc-036">036</a>, <a href="../verification/#req-ntc-037">037</a>, <a href="../verification/#req-ntc-039">039</a>, <a href="../verification/#req-ntc-040">040</a>, <a href="../verification/#req-ntc-043">043</a>, <a href="../verification/#req-ntc-047">047</a>, <a href="../verification/#req-ntc-048">048</a>, <a href="../verification/#req-ntc-050">050</a></td>
-<td>The same inputs give the same result anywhere</td>
+<td><a href="../verification/#req-ntc-052">052</a></td>
+<td>Each limit of each field: the same inputs give the same result anywhere</td>
 <td>Host tests, compile-time checks, fuzzing</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-041">041</a></td>
-<td>A datasheet value cannot be confirmed from one part</td>
-<td>Host tests against a second copy of the datasheet values</td>
+<td><a href="../verification/#req-ntc-057">057</a></td>
+<td>A part declared by Steinhart-Hart coefficients: the rig has none</td>
+<td>Model, -40 to +150 °C</td>
 </tr>
 <tr>
-<td><a href="../verification/#req-ntc-044">044</a>, <a href="../verification/#req-ntc-045">045</a>, <a href="../verification/#req-ntc-049">049</a></td>
-<td>Properties of the source, the tools and the build</td>
-<td>Generator, compile-fail and version tests</td>
+<td><a href="../verification/#req-ntc-058">058</a></td>
+<td>A resistance beyond 32 bits or of zero ohms: it cannot be wired</td>
+<td>Host tests at the limits</td>
+</tr>
+<tr>
+<td><a href="../verification/#req-ntc-059">059</a></td>
+<td>The bound is a sum of declared numbers; its use is seen in 057</td>
+<td>Host tests of each term</td>
+</tr>
+<tr>
+<td><a href="../verification/#req-ntc-060">060</a></td>
+<td>Two errors in one reading: they cannot be made on request</td>
+<td>Host tests</td>
+</tr>
+<tr>
+<td><a href="../verification/#req-ntc-061">061</a></td>
+<td>The same integers give the same result anywhere</td>
+<td>Host tests at the limits, fuzzing</td>
+</tr>
+<tr>
+<td><a href="../verification/#req-ntc-063">063</a></td>
+<td>A datasheet value cannot be confirmed from one part</td>
+<td>Host tests against a second copy of the datasheet values</td>
 </tr>
 </tbody>
 </table>
